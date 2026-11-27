@@ -2,8 +2,12 @@
 
 namespace App\Http\Controllers;
 
+use App\Exports\EngineOperationExport;
+use App\Exports\ExportWriter;
+use App\Http\Requests\ExportRequest;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
+use Illuminate\Validation\ValidationException;
 use App\Models\EngineControlPanelLog;
 use App\Models\EngineAreaLog;
 use App\Models\AbcControlPanelLog;
@@ -80,6 +84,25 @@ class EngineOperationController extends Controller
                 'options' => $this->toOptions($group['options']),
             ])->values(),
         ]);
+    }
+
+    /**
+     * Unduh data: mengikuti filter tanggal halaman, atau rentang maks. 31 hari.
+     * XLSX = empat logsheet; CSV = satu logsheet (`section`).
+     */
+    public function export(ExportRequest $request, ExportWriter $writer)
+    {
+        $section = $request->section();
+        if ($section !== null && ! in_array($section, EngineOperationExport::SECTIONS, true)) {
+            throw ValidationException::withMessages(['section' => 'Bagian data tidak dikenal.']);
+        }
+
+        return $writer->download(
+            new EngineOperationExport($request->dailyPeriod(31)),
+            $request->fileFormat(),
+            $section,
+            $request->user()?->name,
+        );
     }
 
     public function storeAbcControlPanel(Request $request)

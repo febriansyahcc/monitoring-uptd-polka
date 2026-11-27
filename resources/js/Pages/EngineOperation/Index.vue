@@ -13,6 +13,14 @@
       />
       <Segmented :modelValue="engineType" @update:modelValue="changeEngineType" :options="engineTypes" label="Jenis engine" />
       <Segmented v-model="activeTab" :options="tabs" label="Jenis logsheet" tabs class="sm:ml-auto" />
+      <ExportMenu
+        class="ml-auto sm:ml-0"
+        url="/monitoring-operasi-engine"
+        granularity="day"
+        :params="{ date: selectedDate }"
+        :max-span="31"
+        :sections="exportSections"
+      />
     </div>
 
     <template v-if="engineType === 'cat'">
@@ -61,12 +69,13 @@
 </template>
 
 <script setup>
-import { ref } from 'vue';
+import { ref, computed } from 'vue';
 import { Head, router, usePage } from '@inertiajs/vue3';
 import { queryParam } from '@/utils/url';
 import GroupedLogTable from '@/Components/EngineOperation/GroupedLogTable.vue';
 import EngineAreaTable from '@/Components/EngineOperation/EngineAreaTable.vue';
 import Segmented from '@/Components/Shared/Segmented.vue';
+import ExportMenu from '@/Components/Shared/ExportMenu.vue';
 
 const props = defineProps({
   selectedDate: String,
@@ -93,6 +102,18 @@ const tabs = [
   { key: 'control_panel', label: 'Control panel' },
   { key: 'engine_area', label: 'Engine area' },
 ];
+
+// Bagian unduhan = jenis engine × logsheet; yang sedang tampil didahulukan
+const exportSections = computed(() => {
+  const all = ['cat', 'abc'].flatMap((engine) =>
+    tabs.map((tab) => ({
+      key: `${engine}_${tab.key}`,
+      label: `${engine === 'cat' ? 'CAT #4' : 'ABC #6'} – ${tab.label}`,
+    }))
+  );
+  const current = `${props.engineType}_${activeTab.value}`;
+  return [...all.filter((s) => s.key === current), ...all.filter((s) => s.key !== current)];
+});
 
 const dateFilter = ref(props.selectedDate);
 

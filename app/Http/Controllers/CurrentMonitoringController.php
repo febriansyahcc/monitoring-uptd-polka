@@ -2,6 +2,11 @@
 
 namespace App\Http\Controllers;
 
+use App\Exports\CurrentMonitoringExport;
+use App\Exports\ExportWriter;
+use App\Http\Requests\ExportRequest;
+use App\Support\PhaseCurrent;
+use Illuminate\Validation\ValidationException;
 use Illuminate\Http\Request;
 use App\Models\Feeder;
 use App\Models\CurrentLogRecord;
@@ -48,16 +53,12 @@ class CurrentMonitoringController extends Controller
             $shift = 'pagi';
         }
 
-        $feeders = Feeder::where('is_active', true)
-            ->orderBy('sort_order', 'asc')
-            ->get(['id', 'name', 'code']);
+        $feeders = Feeder::activeOrdered();
 
         $intervals = self::SHIFT_INTERVALS[$shift];
 
         // Fetch logs for date and shift
-        $logs = CurrentLogRecord::where('recorded_date', $date)
-            ->where('shift', $shift)
-            ->get();
+        $logs = CurrentLogRecord::forDate($date, $shift)->get();
 
         // Key logs by interval and feeder_id
         $logsByKey = [];
@@ -97,26 +98,12 @@ class CurrentMonitoringController extends Controller
         }
 
         // Arus tiap fasa (R/S/T) dihitung dari matriks arus penyulang
-        $phaseFeeders = collect(self::PHASE_REDUCTIONS)
-            ->map(function ($config, $code) use ($feeders) {
-                $feeder = $feeders->firstWhere('code', $code);
-
-                return $feeder ? [
-                    'id' => $feeder->id,
-                    'label' => $config['label'],
-                    'reductions' => ['R' => $config['R'], 'S' => $config['S'], 'T' => $config['T']],
-                ] : null;
-            })
-            ->filter()
-            ->values();
+        $phaseFeeders = PhaseCurrent::feeders($feeders);
 
         $phaseMatrix = collect($matrix)->map(function ($row) use ($phaseFeeders) {
             $values = [];
             foreach ($phaseFeeders as $feeder) {
-                $current = $row['values'][$feeder['id']] ?? null;
-                $values[$feeder['id']] = collect($feeder['reductions'])
-                    ->map(fn ($reduction) => $current === null ? null : round(floatval($current) - $reduction, 2))
-                    ->all();
+                $values[$feeder['id']] = PhaseCurrent::values($row['values'][$feeder['id']] ?? null, $feeder['reductions']);
             }
 
             return [
@@ -140,6 +127,28 @@ class CurrentMonitoringController extends Controller
                 ['key' => 'malam', 'label' => 'Shift Malam (00:00 - 08:00)'],
             ]
         ]);
+    }
+
+    /**
+     * Unduh data: mengikuti filter tanggal + shift halaman, atau rentang maks. 31 hari
+     * (semua shift). XLSX = Beban penyulang + Arus per fasa; CSV = satu bagian (`section`).
+     */
+    public function export(ExportRequest $request, ExportWriter $writer)
+    {
+        $section = $request->section();
+        if ($section !== null && ! in_array($section, CurrentMonitoringExport::SECTIONS, true)) {
+            throw ValidationException::withMessages(['section' => 'Bagian data tidak dikenal.']);
+        }
+
+        $period = $request->dailyPeriod(31);
+        $shift = $request->isRange() ? null : ($request->validated('shift') ?? 'pagi');
+
+        return $writer->download(
+            new CurrentMonitoringExport($period, $shift),
+            $request->fileFormat(),
+            $section,
+            $request->user()?->name,
+        );
     }
 
     public function storeOrUpdate(Request $request)

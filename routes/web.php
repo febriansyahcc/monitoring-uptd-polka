@@ -38,6 +38,7 @@ Route::middleware(['auth'])->group(function () {
 
     // Monitoring Arus
     Route::get('/monitoring-arus', [CurrentMonitoringController::class, 'index'])->name('monitoring-arus.index')->middleware('permission:monitoring_arus.view');
+    Route::get('/monitoring-arus/export', [CurrentMonitoringController::class, 'export'])->name('monitoring-arus.export')->middleware('permission:monitoring_arus.view');
     Route::post('/monitoring-arus', [CurrentMonitoringController::class, 'storeOrUpdate'])->name('monitoring-arus.store')->middleware('permission:monitoring_arus.input');
     Route::post('/monitoring-arus/batch', [CurrentMonitoringController::class, 'storeBatch'])->name('monitoring-arus.batch')->middleware('permission:monitoring_arus.input');
 
@@ -55,6 +56,7 @@ Route::middleware(['auth'])->group(function () {
 
     // Monitoring Operasi Engine
     Route::get('/monitoring-operasi-engine', [EngineOperationController::class, 'index'])->name('engine-operation.index')->middleware('permission:monitoring_engine.view');
+    Route::get('/monitoring-operasi-engine/export', [EngineOperationController::class, 'export'])->name('engine-operation.export')->middleware('permission:monitoring_engine.view');
     Route::middleware('permission:monitoring_engine.input')->group(function () {
         Route::post('/monitoring-operasi-engine/control-panel', [EngineOperationController::class, 'storeControlPanel'])->name('engine-operation.control-panel.store');
         Route::delete('/monitoring-operasi-engine/control-panel/{id}', [EngineOperationController::class, 'destroyControlPanel'])->name('engine-operation.control-panel.destroy');

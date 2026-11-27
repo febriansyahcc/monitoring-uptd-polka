@@ -11,6 +11,17 @@ export const buildExportUrl = (url, params = {}) => {
   return `${url}/export?${query.toString()}`;
 };
 
+// Mulai unduhan tanpa meninggalkan halaman. Link ber-atribut `download` tidak memicu
+// `beforeunload`, jadi penjaga "isian belum disimpan" (mis. Monitoring Arus) tidak muncul.
+export const triggerDownload = (href) => {
+  const link = document.createElement('a');
+  link.href = href;
+  link.download = '';
+  document.body.appendChild(link);
+  link.click();
+  link.remove();
+};
+
 // Hari ini (YYYY-MM-DD) menurut jam server di WIT, bukan jam/zona browser,
 // agar batas "tidak boleh melewati hari ini" sama dengan validasi server.
 export const serverToday = (serverNowMs) => {

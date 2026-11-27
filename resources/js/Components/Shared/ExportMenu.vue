@@ -31,6 +31,7 @@
         role="menuitem"
         tabindex="-1"
         :href="item.href"
+        download
         class="flex items-center gap-2.5 px-3 py-2 text-fg hover:bg-surface-muted focus:bg-surface-muted focus:outline-none"
         @click="close(false)"
       >
@@ -60,6 +61,7 @@
       :sections="sections"
       :initial="currentValue"
       :extra-params="rangeParams"
+      :note="rangeNote"
       @close="showRange = false"
     />
   </div>
@@ -76,6 +78,8 @@
  * - granularity : 'day' (param `date`) | 'month' (param `month`).
  * - sections    : [{ key, label }] bila export punya beberapa bagian; CSV = satu file per bagian.
  * - rangeParams : param tambahan untuk mode rentang (mis. tanpa shift).
+ * - rangeNote   : keterangan di dialog rentang (mis. "Rentang memuat semua shift.").
+ * Link memakai atribut `download` agar tidak memicu penjaga `beforeunload` halaman.
  */
 import { computed, nextTick, onBeforeUnmount, ref, useId, watch } from 'vue';
 import { CalendarRange, ChevronDown, Download, FileSpreadsheet, FileText } from 'lucide-vue-next';
@@ -90,6 +94,7 @@ const props = defineProps({
   maxSpan: { type: Number, default: 12 },
   sections: { type: Array, default: () => [] },
   rangeParams: { type: Object, default: () => ({}) },
+  rangeNote: { type: String, default: null },
 });
 
 const root = ref(null);

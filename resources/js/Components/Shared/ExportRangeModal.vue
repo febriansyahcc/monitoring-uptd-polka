@@ -39,6 +39,7 @@
 
       <p class="text-caption text-fg-muted">
         Rentang maksimal {{ maxSpan }} {{ granularity === 'month' ? 'bulan' : 'hari' }}, termasuk {{ granularity === 'month' ? 'bulan' : 'tanggal' }} mulai dan akhir.
+        <template v-if="note">{{ note }}</template>
         <template v-if="!error && start && end">
           Terpilih: <span class="tabular-nums text-fg">{{ span }} {{ granularity === 'month' ? 'bulan' : 'hari' }}</span>.
         </template>
@@ -67,7 +68,7 @@ import Modal from '@/Components/Shared/Modal.vue';
 import FormField from '@/Components/Shared/FormField.vue';
 import Segmented from '@/Components/Shared/Segmented.vue';
 import Button from '@/Components/Shared/Button.vue';
-import { buildExportUrl, rangeError, serverToday, spanUnits } from '@/utils/export';
+import { buildExportUrl, rangeError, serverToday, spanUnits, triggerDownload } from '@/utils/export';
 
 const props = defineProps({
   show: { type: Boolean, default: false },
@@ -77,6 +78,7 @@ const props = defineProps({
   sections: { type: Array, default: () => [] },
   initial: { type: String, default: null }, // nilai filter halaman (YYYY-MM / YYYY-MM-DD)
   extraParams: { type: Object, default: () => ({}) },
+  note: { type: String, default: null }, // keterangan tambahan, mis. "memuat semua shift"
 });
 
 const emit = defineEmits(['close']);
@@ -124,7 +126,7 @@ const submit = () => {
     end: end.value,
     section: format.value === 'csv' && props.sections.length > 1 ? section.value : null,
   });
-  window.location.assign(href);
+  triggerDownload(href);
   emit('close');
 };
 </script>

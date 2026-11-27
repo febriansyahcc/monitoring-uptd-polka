@@ -37,6 +37,7 @@ class ExportRequest extends FormRequest
             'section' => ['nullable', 'string', 'max:50'],
             'date' => ['nullable', 'date_format:Y-m-d'],
             'month' => ['nullable', 'date_format:Y-m'],
+            'shift' => ['nullable', Rule::in(['pagi', 'sore', 'malam'])],
             'start' => ['nullable', 'string', 'max:10'],
             'end' => ['nullable', 'string', 'max:10'],
         ];
@@ -50,6 +51,7 @@ class ExportRequest extends FormRequest
             'mode.in' => 'Mode unduh tidak dikenal.',
             'date.date_format' => 'Format tanggal tidak valid.',
             'month.date_format' => 'Format bulan tidak valid.',
+            'shift.in' => 'Shift harus pagi, sore, atau malam.',
         ];
     }
 
