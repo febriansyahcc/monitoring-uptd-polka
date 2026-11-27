@@ -74,6 +74,7 @@ Route::middleware(['auth'])->group(function () {
 
     // Monitoring Stok & Pemakaian BBM
     Route::get('/monitoring-bbm', [FuelStockController::class, 'index'])->name('fuel.index')->middleware('permission:monitoring_bbm.view');
+    Route::get('/monitoring-bbm/export', [FuelStockController::class, 'export'])->name('fuel.export')->middleware('permission:monitoring_bbm.view');
     Route::middleware('permission:monitoring_bbm.input')->group(function () {
         Route::post('/monitoring-bbm', [FuelStockController::class, 'storeOrUpdate'])->name('fuel.store');
         Route::delete('/monitoring-bbm/{id}', [FuelStockController::class, 'destroy'])->name('fuel.destroy');

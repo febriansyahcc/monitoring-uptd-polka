@@ -3,8 +3,10 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Carbon\Carbon;
+use Carbon\CarbonInterface;
 
 class FuelStock extends Model
 {
@@ -24,6 +26,17 @@ class FuelStock extends Model
         'last_modified_time',
         'last_modified_date',
     ];
+
+    /**
+     * Data dalam periode (inklusif), urut tanggal. Dipakai halaman & unduh data
+     * agar keduanya selalu menampilkan baris yang sama.
+     */
+    public function scopeInPeriod(Builder $query, CarbonInterface $start, CarbonInterface $end): Builder
+    {
+        return $query
+            ->whereBetween('recorded_date', [$start->toDateString(), $end->toDateString()])
+            ->orderBy('recorded_date');
+    }
 
     protected static function boot()
     {

@@ -11,6 +11,13 @@
         @change="applyMonthFilter"
         class="h-9 px-3 rounded-lg border border-line bg-surface text-body tabular-nums text-fg focus:outline-none focus:border-brand focus:ring-2 focus:ring-brand/20"
       />
+      <ExportMenu
+        class="ml-auto"
+        url="/monitoring-bbm"
+        granularity="month"
+        :params="{ month: selectedMonth }"
+        :max-span="12"
+      />
     </div>
 
     <!-- Peringatan: status dari server, ambangnya sama dengan Dashboard -->
@@ -52,6 +59,7 @@ import FuelStockChart from '@/Components/FuelStock/FuelStockChart.vue';
 import FuelStockDataTable from '@/Components/FuelStock/FuelStockDataTable.vue';
 import KpiStat from '@/Components/Dashboard/KpiStat.vue';
 import StatusBanner from '@/Components/Dashboard/StatusBanner.vue';
+import ExportMenu from '@/Components/Shared/ExportMenu.vue';
 import { formatQty, formatDays } from '@/utils/format';
 
 const isDarkMode = inject('isDarkMode');
