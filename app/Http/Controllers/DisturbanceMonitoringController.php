@@ -2,6 +2,9 @@
 
 namespace App\Http\Controllers;
 
+use App\Exports\DisturbanceExport;
+use App\Exports\ExportWriter;
+use App\Http\Requests\ExportRequest;
 use Illuminate\Http\Request;
 use App\Models\OperationalDisturbance;
 use Inertia\Inertia;
@@ -24,22 +27,29 @@ class DisturbanceMonitoringController extends Controller
         'Investigasi',
     ];
 
+    /** Unduh data: mengikuti filter bulan halaman, atau rentang maks. 12 bulan. */
+    public function export(ExportRequest $request, ExportWriter $writer)
+    {
+        return $writer->download(
+            new DisturbanceExport($request->monthlyPeriod(12)),
+            $request->fileFormat(),
+            generatedBy: $request->user()?->name,
+        );
+    }
+
     public function index(Request $request)
     {
         $selectedMonth = $request->input('month', Carbon::now()->format('Y-m'));
 
         try {
-            $parsedDate = Carbon::createFromFormat('Y-m', $selectedMonth);
+            // '!' = hari diset ke 1; tanpa itu, dibuka tgl 29–31 bulan Februari meluap ke Maret.
+            $parsedDate = Carbon::createFromFormat('!Y-m', $selectedMonth);
         } catch (\Exception $e) {
             $parsedDate = Carbon::now();
             $selectedMonth = $parsedDate->format('Y-m');
         }
 
-        $records = OperationalDisturbance::whereYear('event_date', $parsedDate->year)
-            ->whereMonth('event_date', $parsedDate->month)
-            ->orderBy('event_date', 'desc')
-            ->orderBy('event_time', 'desc')
-            ->get();
+        $records = OperationalDisturbance::inPeriod($parsedDate->copy()->startOfMonth(), $parsedDate->copy()->endOfMonth())->get();
 
         $formattedRecords = $records->map(function ($record) {
             $time = $record->last_modified_time ?: '-';

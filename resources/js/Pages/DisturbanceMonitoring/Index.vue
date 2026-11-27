@@ -11,6 +11,13 @@
         @change="applyMonthFilter"
         class="h-9 px-3 rounded-lg border border-line bg-surface text-body tabular-nums text-fg focus:outline-none focus:border-brand focus:ring-2 focus:ring-brand/20"
       />
+      <ExportMenu
+        class="ml-auto"
+        url="/monitoring-gangguan"
+        granularity="month"
+        :params="{ month: selectedMonth }"
+        :max-span="12"
+      />
     </div>
 
     <!-- Ringkasan bulan: merah tidak dipakai di sini; yang belum selesai = waspada -->
@@ -48,6 +55,7 @@ import { Head, router } from '@inertiajs/vue3';
 import DisturbanceCharts from '@/Components/DisturbanceMonitoring/DisturbanceCharts.vue';
 import DisturbanceDataTable from '@/Components/DisturbanceMonitoring/DisturbanceDataTable.vue';
 import KpiStat from '@/Components/Dashboard/KpiStat.vue';
+import ExportMenu from '@/Components/Shared/ExportMenu.vue';
 
 const isDarkMode = inject('isDarkMode');
 

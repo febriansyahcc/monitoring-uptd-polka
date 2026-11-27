@@ -12,6 +12,14 @@
         class="h-9 px-3 rounded-lg border border-line bg-surface text-body tabular-nums text-fg focus:outline-none focus:border-brand focus:ring-2 focus:ring-brand/20"
       />
       <Segmented v-model="activeTab" :options="tabs" label="Jenis data" tabs class="sm:ml-auto" />
+      <ExportMenu
+        class="ml-auto sm:ml-0"
+        url="/monitoring-kwh"
+        granularity="month"
+        :params="{ month: selectedMonth }"
+        :max-span="12"
+        :sections="exportSections"
+      />
     </div>
 
     <!-- Ringkasan bulan: satu strip, tanpa ikon -->
@@ -52,6 +60,7 @@ import KwhEngineTable from '@/Components/KwhProduction/KwhEngineTable.vue';
 import KwhFeederTable from '@/Components/KwhProduction/KwhFeederTable.vue';
 import KwhPsTotalTable from '@/Components/KwhProduction/KwhPsTotalTable.vue';
 import Segmented from '@/Components/Shared/Segmented.vue';
+import ExportMenu from '@/Components/Shared/ExportMenu.vue';
 import KpiStat from '@/Components/Dashboard/KpiStat.vue';
 import { formatQty } from '@/utils/format';
 
@@ -80,6 +89,12 @@ const activeTabLabel = computed(() => ({ engine: 'engine', penyulang: 'penyulang
 const activeDays = computed(
   () => ({ engine: props.summary.engineDays, penyulang: props.summary.feederDays, ps_total: props.summary.psDays })[activeTab.value]
 );
+
+// Bagian unduhan = tab; tab aktif didahulukan (CSV per bagian / default dialog rentang)
+const exportSections = computed(() => [
+  ...tabs.filter((tab) => tab.key === activeTab.value),
+  ...tabs.filter((tab) => tab.key !== activeTab.value),
+]);
 
 const monthFilter = ref(props.selectedMonth);
 

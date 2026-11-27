@@ -43,6 +43,7 @@ Route::middleware(['auth'])->group(function () {
 
     // Monitoring kWh Produksi
     Route::get('/monitoring-kwh', [KwhProductionController::class, 'index'])->name('kwh-production.index')->middleware('permission:monitoring_kwh.view');
+    Route::get('/monitoring-kwh/export', [KwhProductionController::class, 'export'])->name('kwh-production.export')->middleware('permission:monitoring_kwh.view');
     Route::middleware('permission:monitoring_kwh.input')->group(function () {
         Route::post('/monitoring-kwh/engine', [KwhProductionController::class, 'storeEngine'])->name('kwh-production.engine.store');
         Route::delete('/monitoring-kwh/engine/{id}', [KwhProductionController::class, 'destroyEngine'])->name('kwh-production.engine.destroy');
@@ -67,6 +68,7 @@ Route::middleware(['auth'])->group(function () {
 
     // Monitoring Gangguan Operasional
     Route::get('/monitoring-gangguan', [DisturbanceMonitoringController::class, 'index'])->name('disturbances.index')->middleware('permission:monitoring_gangguan.view');
+    Route::get('/monitoring-gangguan/export', [DisturbanceMonitoringController::class, 'export'])->name('disturbances.export')->middleware('permission:monitoring_gangguan.view');
     Route::middleware('permission:monitoring_gangguan.manage')->group(function () {
         Route::post('/monitoring-gangguan', [DisturbanceMonitoringController::class, 'storeOrUpdate'])->name('disturbances.store');
         Route::delete('/monitoring-gangguan/{id}', [DisturbanceMonitoringController::class, 'destroy'])->name('disturbances.destroy');

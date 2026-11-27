@@ -3,8 +3,10 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Carbon\Carbon;
+use Carbon\CarbonInterface;
 
 class KwhFeederLog extends Model
 {
@@ -44,6 +46,18 @@ class KwhFeederLog extends Model
     ];
 
     public const STAND_FIELDS = ['pm800_ex', 'pm800_im', 'edmi_mk10_ex', 'edmi_mk10_im'];
+
+    /**
+     * Baris dalam periode (inklusif), urut tanggal lalu penyulang. Dipakai halaman & unduhan;
+     * pemisahan tab Penyulang/PS Total lewat hasStand()/hasPs().
+     */
+    public function scopeInPeriod(Builder $query, CarbonInterface $start, CarbonInterface $end): Builder
+    {
+        return $query
+            ->whereBetween('recorded_date', [$start->toDateString(), $end->toDateString()])
+            ->orderBy('recorded_date')
+            ->orderBy('feeder');
+    }
 
     public function hasStand(): bool
     {

@@ -2,6 +2,9 @@
 
 namespace App\Http\Controllers;
 
+use App\Exports\ExportWriter;
+use App\Exports\KwhProductionExport;
+use App\Http\Requests\ExportRequest;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
@@ -17,7 +20,8 @@ class KwhProductionController extends Controller
         $selectedMonth = $request->input('month', Carbon::now()->format('Y-m'));
 
         try {
-            $parsedDate = Carbon::createFromFormat('Y-m', $selectedMonth);
+            // '!' = hari diset ke 1; tanpa itu, dibuka tgl 29–31 bulan Februari meluap ke Maret.
+            $parsedDate = Carbon::createFromFormat('!Y-m', $selectedMonth);
         } catch (\Exception $e) {
             $parsedDate = Carbon::now();
             $selectedMonth = $parsedDate->format('Y-m');
@@ -46,10 +50,7 @@ class KwhProductionController extends Controller
             ]);
 
         // PENYULANG
-        $feederLogs = KwhFeederLog::whereBetween('recorded_date', [$monthStart->toDateString(), $monthEnd->toDateString()])
-            ->orderBy('recorded_date', 'asc')
-            ->orderBy('feeder', 'asc')
-            ->get();
+        $feederLogs = KwhFeederLog::inPeriod($monthStart, $monthEnd)->get();
 
         // Satu baris (tanggal + penyulang) bisa berisi stand akhir (tab Penyulang) dan/atau PS (tab PS Total)
         $formattedFeederLogs = $feederLogs->filter->hasStand()->values()->map(fn ($log) => [
@@ -95,6 +96,25 @@ class KwhProductionController extends Controller
                 'psDays' => $formattedPsLogs->pluck('recorded_date')->unique()->count(),
             ],
         ]);
+    }
+
+    /**
+     * Unduh data: mengikuti filter bulan halaman, atau rentang maks. 12 bulan.
+     * XLSX = tiga sheet (Engine, Penyulang, PS Total); CSV = satu bagian (`section`).
+     */
+    public function export(ExportRequest $request, ExportWriter $writer)
+    {
+        $section = $request->section();
+        if ($section !== null && ! in_array($section, KwhProductionExport::SECTIONS, true)) {
+            throw ValidationException::withMessages(['section' => 'Bagian data tidak dikenal.']);
+        }
+
+        return $writer->download(
+            new KwhProductionExport($request->monthlyPeriod(12)),
+            $request->fileFormat(),
+            $section,
+            $request->user()?->name,
+        );
     }
 
     public function storeEngine(Request $request)

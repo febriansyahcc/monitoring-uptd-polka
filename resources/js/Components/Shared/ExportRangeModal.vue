@@ -110,6 +110,7 @@ watch(
     const value = props.initial && props.initial <= maxValue.value ? props.initial : maxValue.value;
     start.value = value;
     end.value = value;
+    section.value = props.sections[0]?.key ?? null;
   }
 );
 
