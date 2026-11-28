@@ -13,6 +13,7 @@ Pencatatan beban arus (Ampere) setiap penyulang tiap 30 menit. <span class="manu
 - **Shift**: Pagi, Sore, atau Malam. Setiap shift berisi 16 interval (mis. shift pagi 08.30 s.d. 16.00).
 - **Beban penyulang**: grafik garis dan tabel isian arus per penyulang per interval.
 - **Arus per fasa**: tabel arus tiap fasa yang dihitung otomatis dari data penyulang (hanya baca).
+- **Unduh**: simpan data tanggal & shift yang tampil, atau rentang hingga 31 hari (semua shift), ke Excel atau CSV. Lihat bab **Mengunduh Data**.
 
 <figure class="manual-figure">
 

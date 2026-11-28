@@ -4,7 +4,7 @@ layout: home
 hero:
   name: "Manual Book PLN Monitor"
   text: "Panduan Penggunaan"
-  tagline: "Panduan Penggunaan Aplikasi Monitoring Operasional ULPLTD Poka — Versi 1.0 (10 November 2026)"
+  tagline: "Panduan Penggunaan Aplikasi Monitoring Operasional ULPLTD Poka — Versi 1.1 (28 November 2026)"
   actions:
     - theme: brand
       text: Mulai Membaca
@@ -46,10 +46,13 @@ features:
   - title: "9. Monitoring Stok BBM"
     details: "Stok tangki, pemakaian, unloading, dan ketahanan stok (HOP)."
     link: /monitoring-bbm
-  - title: "10. Pengelolaan Pengguna"
+  - title: "10. Mengunduh Data (Excel & CSV)"
+    details: "Menyimpan data modul ke file Excel atau CSV, untuk periode di layar atau rentang khusus."
+    link: /unduh-data
+  - title: "11. Pengelolaan Pengguna"
     details: "Menambah akun pegawai, mengatur izin, dan menonaktifkan akun (khusus Administrator)."
     link: /users
-  - title: "11. Tanya Jawab & Kendala"
+  - title: "12. Tanya Jawab & Kendala"
     details: "Masalah yang sering ditemui dan cara mengatasinya."
     link: /faq
 ---

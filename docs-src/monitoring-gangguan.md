@@ -13,6 +13,7 @@ Pencatatan gangguan operasional dan status penanganannya. <span class="manual-ba
 - **Ringkasan**: total gangguan, jumlah dalam penanganan, investigasi, dan selesai.
 - **Grafik**: sebaran jenis gangguan dan perbandingan status penanganan.
 - **Tabel**: tanggal, jam, jenis gangguan, keterangan, dan status penanganan.
+- **Unduh**: simpan data gangguan bulan yang tampil, atau rentang hingga 12 bulan, ke Excel atau CSV. Lihat bab **Mengunduh Data**.
 
 <figure class="manual-figure">
 

@@ -220,18 +220,30 @@ class ManualDemoSeeder extends Seeder
     /** Stok BBM harian bulan ini; hari ini berakhir di status waspada (± 8 hari) agar peringatan tampil. */
     private function seedFuel(Carbon $today): void
     {
-        $tank = 180_000;
+        $deathStock = 30_000;
+        $estimate = 10_500;
+
+        // Pemakaian & unloading per hari ditentukan dulu, lalu stok awal dihitung mundur dari
+        // target hari ini (netto ≈ 8 × estimasi → HOP ± 8 hari, waspada) — berlaku di tanggal
+        // berapa pun screenshot diambil, tidak lagi negatif menjelang akhir bulan.
+        $days = [];
         for ($d = $today->copy()->startOfMonth(); $d->lte($today); $d->addDay()) {
-            $use = $this->rand(9_800, 11_200, 0);
-            $unloading = $d->day === 3 ? 40_000 : 0;
+            $days[] = [$d->copy(), $this->rand(9_800, 11_200, 0), $d->day === 3 ? 40_000 : 0];
+        }
+        $unloadingBeforeToday = array_sum(array_map(fn ($day) => $day[0]->lt($today->copy()->startOfDay()) ? $day[2] : 0, $days));
+        $todayUnloading = end($days)[2];
+        $targetMainTank = 8 * $estimate + $deathStock - $todayUnloading;
+        $tank = $targetMainTank + array_sum(array_column($days, 1)) - $unloadingBeforeToday;
+
+        foreach ($days as [$d, $use, $unloading]) {
             $tank = $tank - $use;
             FuelStock::create([
                 'recorded_date' => $d->toDateString(),
                 'daily_consumption' => $use,
                 'main_tank' => $tank,
-                'death_stock' => 30_000,
+                'death_stock' => $deathStock,
                 'unloading' => $unloading,
-                'estimated_daily_consumption' => 10_500,
+                'estimated_daily_consumption' => $estimate,
                 'operator_name' => self::OPERATOR,
             ]);
             $tank += $unloading;

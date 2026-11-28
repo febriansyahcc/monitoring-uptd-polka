@@ -15,8 +15,8 @@
 export const MANUAL_META = {
   title: 'Manual Book PLN Monitor',
   subtitle: 'Panduan Penggunaan Aplikasi Monitoring Operasional ULPLTD Poka',
-  version: '1.0',
-  updated: '10 November 2026',
+  version: '1.1',
+  updated: '28 November 2026',
 };
 
 export const MANUAL_SECTIONS = [
@@ -215,6 +215,7 @@ export const MANUAL_SECTIONS = [
           '**Shift**: Pagi, Sore, atau Malam. Setiap shift berisi 16 interval (mis. shift pagi 08.30 s.d. 16.00).',
           '**Beban penyulang**: grafik garis dan tabel isian arus per penyulang per interval.',
           '**Arus per fasa**: tabel arus tiap fasa yang dihitung otomatis dari data penyulang (hanya baca).',
+          '**Unduh**: simpan data tanggal & shift yang tampil, atau rentang hingga 31 hari (semua shift), ke Excel atau CSV. Lihat bab **Mengunduh Data**.',
         ],
       },
       {
@@ -273,6 +274,7 @@ export const MANUAL_SECTIONS = [
           'Tab **Engine**: stand akhir kWh produksi dan kWh PS per engine, beserta grafik produksi harian.',
           'Tab **Penyulang**: stand akhir kWh produksi per penyulang.',
           'Tab **PS Total**: kWh PS dan kWh digital per penyulang; nilai **PS Total** dihitung otomatis.',
+          '**Unduh**: simpan data bulan yang tampil, atau rentang hingga 12 bulan, ke Excel (tiga sheet: Engine, Penyulang, PS Total) atau CSV per bagian. Lihat bab **Mengunduh Data**.',
         ],
       },
       {
@@ -330,6 +332,7 @@ export const MANUAL_SECTIONS = [
           '**Jenis engine**: **CAT #4** atau **ABC #6**. Setiap jenis memiliki parameter logsheet sendiri.',
           'Tab **Control panel**: pembacaan panel kontrol generator per jam (tegangan, arus, daya, frekuensi, dsb.).',
           'Tab **Engine area**: pemeriksaan kondisi mesin per jam (tekanan, temperatur, level, dsb.).',
+          '**Unduh**: simpan logsheet tanggal yang tampil, atau rentang hingga 31 hari, ke Excel (keempat logsheet CAT #4 & ABC #6) atau CSV per logsheet. Lihat bab **Mengunduh Data**.',
         ],
       },
       {
@@ -378,6 +381,7 @@ export const MANUAL_SECTIONS = [
           '**Ringkasan**: total gangguan, jumlah dalam penanganan, investigasi, dan selesai.',
           '**Grafik**: sebaran jenis gangguan dan perbandingan status penanganan.',
           '**Tabel**: tanggal, jam, jenis gangguan, keterangan, dan status penanganan.',
+          '**Unduh**: simpan data gangguan bulan yang tampil, atau rentang hingga 12 bulan, ke Excel atau CSV. Lihat bab **Mengunduh Data**.',
         ],
       },
       {
@@ -437,6 +441,7 @@ export const MANUAL_SECTIONS = [
           '**Peringatan**: muncul bila stok menipis atau kritis, sebagai pengingat untuk mengajukan unloading BBM.',
           '**Ringkasan**: stok netto terakhir, ketahanan stok (HOP), total pemakaian, dan total unloading bulan ini.',
           '**Grafik & tabel**: perkembangan stok harian.',
+          '**Unduh**: simpan data stok bulan yang tampil, atau rentang hingga 12 bulan, ke Excel atau CSV. Lihat bab **Mengunduh Data**.',
         ],
       },
       {
@@ -485,6 +490,75 @@ export const MANUAL_SECTIONS = [
         tone: 'warn',
         requires: 'monitoring_bbm.input',
         text: 'Satu tanggal hanya boleh memiliki satu data. Jika tanggal sudah terisi, gunakan ikon pensil pada baris tersebut untuk mengubahnya.',
+      },
+    ],
+  },
+  {
+    id: 'unduh-data',
+    title: 'Mengunduh Data (Excel & CSV)',
+    icon: 'Download',
+    permission: null,
+    summary: 'Menyimpan data modul ke file Excel atau CSV, untuk periode di layar atau rentang khusus.',
+    blocks: [
+      {
+        type: 'p',
+        text: 'Setiap modul monitoring memiliki tombol **Unduh** di baris filter (kanan atas). Data yang diunduh sama persis dengan data di halaman. Siapa pun yang dapat melihat suatu modul dapat mengunduh datanya; izin input tidak diperlukan.',
+      },
+      {
+        type: 'steps',
+        title: 'Mengunduh data periode yang tampil',
+        items: [
+          'Atur filter seperti biasa (tanggal / bulan, shift, jenis engine).',
+          'Tekan **Unduh**. Menu menampilkan periode yang sedang tampil, mis. **Periode di layar: November 2026**.',
+          'Pilih **Excel (.xlsx)** atau **CSV**. File langsung tersimpan di folder unduhan perangkat Anda.',
+        ],
+      },
+      {
+        type: 'image',
+        src: '/images/manual/unduh-menu.png',
+        caption: 'Menu Unduh: Excel atau CSV untuk periode di layar, atau rentang khusus.',
+      },
+      {
+        type: 'steps',
+        title: 'Mengunduh rentang khusus',
+        items: [
+          'Tekan **Unduh**, lalu pilih **Rentang khusus…**.',
+          'Pilih format file, lalu isi **mulai** dan **akhir** (keduanya ikut terunduh).',
+          'Untuk CSV pada modul yang memiliki beberapa bagian, pilih **Bagian data** yang diinginkan.',
+          'Tekan **Unduh**. Tombol tidak aktif selama rentang belum valid; pesan di bawah kolom menjelaskan sebabnya.',
+        ],
+      },
+      {
+        type: 'image',
+        src: '/images/manual/unduh-rentang.png',
+        caption: 'Dialog rentang khusus dengan pilihan format dan batas rentang.',
+      },
+      {
+        type: 'table',
+        title: 'Isi file dan batas rentang per modul',
+        head: ['Modul', 'Periode di layar', 'Rentang maksimal', 'Isi Excel (sheet)'],
+        rows: [
+          ['Monitoring Arus', 'Tanggal + shift', '31 hari (semua shift)', 'Beban Penyulang, Arus per Fasa'],
+          ['kWh Produksi', 'Bulan', '12 bulan', 'Engine, Penyulang, PS Total'],
+          ['Operasi Engine', 'Tanggal', '31 hari', 'CAT #4 & ABC #6: Control Panel, Engine Area'],
+          ['Monitoring Gangguan', 'Bulan', '12 bulan', 'Gangguan'],
+          ['Monitoring Stok BBM', 'Bulan', '12 bulan', 'Stok BBM'],
+        ],
+      },
+      {
+        type: 'table',
+        title: 'Excel atau CSV?',
+        head: ['', 'Excel (.xlsx)', 'CSV (.csv)'],
+        rows: [
+          ['Cocok untuk', 'Dibaca, dicetak, diolah (jumlah, grafik)', 'Diimpor ke aplikasi lain'],
+          ['Isi', 'Judul, periode, waktu unduh; semua bagian dalam satu file', 'Header kolom + data; satu bagian per file'],
+          ['Angka & tanggal', 'Tersimpan sebagai angka/tanggal asli, bisa langsung dijumlah', 'Pemisah kolom titik koma (;), desimal koma'],
+        ],
+      },
+      {
+        type: 'note',
+        tone: 'info',
+        text: 'Sel kosong berarti data belum diisi, bukan bernilai nol. Batas rentang (31 hari / 12 bulan) menjaga agar unduhan selalu selesai dalam beberapa detik; untuk periode lebih panjang, unduh beberapa kali.',
       },
     ],
   },
@@ -550,6 +624,8 @@ export const MANUAL_SECTIONS = [
           ['Halaman kembali ke login', 'Sesi berakhir karena lama tidak aktif. Login kembali; data yang belum disimpan perlu diisi ulang.'],
           ['Angka di Dashboard belum berubah', 'Muat ulang halaman (tarik ke bawah di ponsel atau tekan F5).'],
           ['Lupa password', 'Hubungi Administrator untuk mengatur ulang password.'],
+          ['File CSV tampil dalam satu kolom di Excel', 'Excel di komputer tersebut memakai pemisah koma. Buka lewat Data → From Text/CSV dan pilih pemisah titik koma (;), atau unduh versi Excel (.xlsx).'],
+          ['Unduh rentang ditolak ("Rentang maksimal …")', 'Rentang melebihi batas modul (31 hari atau 12 bulan). Perpendek rentang atau unduh beberapa kali.'],
         ],
       },
       {

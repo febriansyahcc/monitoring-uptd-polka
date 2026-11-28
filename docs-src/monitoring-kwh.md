@@ -14,6 +14,7 @@ Stand kWh harian engine, penyulang, dan PS total. <span class="manual-badge">Aks
 - Tab **Engine**: stand akhir kWh produksi dan kWh PS per engine, beserta grafik produksi harian.
 - Tab **Penyulang**: stand akhir kWh produksi per penyulang.
 - Tab **PS Total**: kWh PS dan kWh digital per penyulang; nilai **PS Total** dihitung otomatis.
+- **Unduh**: simpan data bulan yang tampil, atau rentang hingga 12 bulan, ke Excel (tiga sheet: Engine, Penyulang, PS Total) atau CSV per bagian. Lihat bab **Mengunduh Data**.
 
 <figure class="manual-figure">
 

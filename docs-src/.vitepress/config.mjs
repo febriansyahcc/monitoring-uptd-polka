@@ -11,6 +11,7 @@ const GROUP_MAP = new Map([
   ['monitoring-operasi-engine', 'Modul Operasional'],
   ['monitoring-gangguan', 'Modul Operasional'],
   ['monitoring-bbm', 'Modul Operasional'],
+  ['unduh-data', 'Modul Operasional'],
   ['users', 'Administrasi & Bantuan'],
   ['faq', 'Administrasi & Bantuan'],
 ]);

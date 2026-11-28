@@ -1,9 +1,9 @@
 ---
-title: "10. Pengelolaan Pengguna"
+title: "11. Pengelolaan Pengguna"
 description: "Menambah akun pegawai, mengatur izin, dan menonaktifkan akun (khusus Administrator)."
 ---
 
-# 10. Pengelolaan Pengguna
+# 11. Pengelolaan Pengguna
 
 Menambah akun pegawai, mengatur izin, dan menonaktifkan akun (khusus Administrator). <span class="manual-badge">Akses: Pengelolaan Pengguna</span>
 
