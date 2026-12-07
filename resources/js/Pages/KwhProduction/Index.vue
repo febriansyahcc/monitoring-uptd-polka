@@ -31,23 +31,53 @@
 
     <template v-if="activeTab === 'engine'">
       <KwhBarLineChart :logs="engineLogs" :engines="engines" :isDarkMode="isDarkMode" />
+      <TrendChart
+        title="Tren stand kWh & flowmeter engine"
+        description="Garis harian per engine; pilih parameter untuk melihat garisnya"
+        :rows="engineLogs"
+        x-key="recorded_date"
+        :x-label="dayMonth"
+        :filter="{ label: 'Engine', key: 'engine', options: engines }"
+        :groups="engineTrendGroups"
+        empty-text="Belum ada data kWh Engine untuk bulan ini."
+      />
       <KwhEngineTable :logs="engineLogs" :engines="engines" :selectedMonth="selectedMonth" />
     </template>
 
-    <KwhFeederTable
-      v-else-if="activeTab === 'penyulang'"
-      :logs="feederLogs"
-      :feeders="feeders"
-      :standChoices="standChoices"
-      :selectedMonth="selectedMonth"
-    />
+    <template v-else-if="activeTab === 'penyulang'">
+      <TrendChart
+        title="Tren stand akhir kWh penyulang"
+        description="Garis harian PM 800 dan EDMI MK10 (EX/IM) per penyulang"
+        :rows="feederLogs"
+        x-key="recorded_date"
+        :x-label="dayMonth"
+        :filter="{ label: 'Penyulang', key: 'feeder', options: feeders }"
+        :groups="feederTrendGroups"
+        empty-text="Belum ada data kWh Penyulang untuk bulan ini."
+      />
+      <KwhFeederTable
+        :logs="feederLogs"
+        :feeders="feeders"
+        :standChoices="standChoices"
+        :selectedMonth="selectedMonth"
+      />
+    </template>
 
-    <KwhPsTotalTable
-      v-else
-      :logs="psLogs"
-      :feeders="feeders"
-      :selectedMonth="selectedMonth"
-    />
+    <template v-else>
+      <TrendChart
+        title="Tren PS Total"
+        description="Garis harian kWh PS, kWh Digital, dan PS Total"
+        :rows="psLogs"
+        x-key="recorded_date"
+        :x-label="dayMonth"
+        :groups="psTrendGroups"
+        empty-text="Belum ada data PS Total untuk bulan ini."
+      />
+      <KwhPsTotalTable
+        :logs="psLogs"
+        :selectedMonth="selectedMonth"
+      />
+    </template>
   </div>
 </template>
 
@@ -59,6 +89,7 @@ import KwhBarLineChart from '@/Components/KwhProduction/KwhBarLineChart.vue';
 import KwhEngineTable from '@/Components/KwhProduction/KwhEngineTable.vue';
 import KwhFeederTable from '@/Components/KwhProduction/KwhFeederTable.vue';
 import KwhPsTotalTable from '@/Components/KwhProduction/KwhPsTotalTable.vue';
+import TrendChart from '@/Components/Shared/TrendChart.vue';
 import Segmented from '@/Components/Shared/Segmented.vue';
 import ExportMenu from '@/Components/Shared/ExportMenu.vue';
 import KpiStat from '@/Components/Dashboard/KpiStat.vue';
@@ -95,6 +126,49 @@ const exportSections = computed(() => [
   ...tabs.filter((tab) => tab.key === activeTab.value),
   ...tabs.filter((tab) => tab.key !== activeTab.value),
 ]);
+
+// Grafik tren (REVISI 2)
+const dayMonth = (date) => `${date.slice(8, 10)}/${date.slice(5, 7)}`;
+
+// Skala tiap grup berbeda jauh (stand kWh ± jutaan, kWh PS ± ratusan ribu, flowmeter), jadi dipisah
+const engineTrendGroups = [
+  {
+    key: 'stand',
+    label: 'Stand akhir kWh produksi',
+    unit: 'kWh',
+    series: [
+      { key: 'stand_akhir', label: 'kWh Akhir' },
+      { key: 'stand_edmi_mk10', label: 'EDMI MK10' },
+    ],
+  },
+  { key: 'ps', label: 'Stand akhir kWh PS', unit: 'kWh', series: [{ key: 'stand_kwh_ps', label: 'Stand Akhir kWh PS' }] },
+  {
+    key: 'flow',
+    label: 'Flowmeter',
+    unit: '',
+    series: [
+      { key: 'flowmeter_in', label: 'Flow In' },
+      { key: 'flowmeter_out', label: 'Flow Out' },
+    ],
+  },
+];
+
+const feederTrendGroups = computed(() => [
+  { key: 'stand', label: 'Stand akhir', unit: 'kWh', series: props.standChoices.map((choice) => ({ key: choice.key, label: choice.label })) },
+]);
+
+const psTrendGroups = [
+  {
+    key: 'ps',
+    label: 'PS Total',
+    unit: 'kWh',
+    series: [
+      { key: 'kwh_ps', label: 'kWh PS' },
+      { key: 'kwh_digital', label: 'kWh Digital' },
+      { key: 'ps_total', label: 'PS Total' },
+    ],
+  },
+];
 
 const monthFilter = ref(props.selectedMonth);
 
