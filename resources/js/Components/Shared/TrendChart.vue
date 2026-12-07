@@ -15,7 +15,7 @@
       </label>
     </template>
 
-    <apexchart :key="renderKey" type="line" height="100%" width="100%" :options="chartOptions" :series="chartSeries" />
+    <ApexChart type="line" :options="chartOptions" :series="chartSeries" />
   </ChartCard>
 </template>
 
@@ -36,6 +36,7 @@
  */
 import { ref, computed, inject, watch } from 'vue';
 import ChartCard from '@/Components/Shared/ChartCard.vue';
+import ApexChart from '@/Components/Shared/ApexChart.vue';
 import { baseChartOptions, seriesColors } from '@/utils/chartTheme';
 
 const props = defineProps({
@@ -122,12 +123,5 @@ const chartOptions = computed(() => {
     tooltip: { ...base.tooltip, shared: true, intersect: false, y: { formatter: format } },
     legend: { ...base.legend, show: true, showForSingleSeries: true, position: 'top', horizontalAlign: 'left' },
   };
-});
-
-// Pembaruan opsi ApexCharts membuang formatter sumbu/tooltip (angka tampil tanpa pemisah & satuan),
-// jadi grafik dirender ulang setiap kali opsi atau datanya berubah.
-const renderKey = ref(0);
-watch([chartOptions, chartSeries], () => {
-  renderKey.value += 1;
 });
 </script>
