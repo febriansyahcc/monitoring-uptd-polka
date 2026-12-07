@@ -43,7 +43,7 @@
  * slot `controls`, dan keterangan satu baris bila datanya kosong.
  *
  *   <ChartCard title="Produksi harian" :empty="!dates.length" empty-text="Belum ada data">
- *     <apexchart ... height="100%" />
+ *     <ApexChart type="line" :options="chartOptions" :series="chartSeries" />
  *   </ChartCard>
  */
 import { ref } from 'vue';

@@ -19,12 +19,13 @@
       </template>
     </template>
 
-    <apexchart type="line" height="100%" width="100%" :options="chartOptions" :series="chartSeries" />
+    <ApexChart type="line" :options="chartOptions" :series="chartSeries" />
   </ChartCard>
 </template>
 
 <script setup>
 import { ref, computed, inject } from 'vue';
+import ApexChart from '@/Components/Shared/ApexChart.vue';
 import ChartCard from '@/Components/Shared/ChartCard.vue';
 import Segmented from '@/Components/Shared/Segmented.vue';
 import { baseChartOptions, chartTokens, seriesColors } from '@/utils/chartTheme';

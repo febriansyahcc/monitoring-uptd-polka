@@ -5,12 +5,13 @@
     :empty="logs.length === 0"
     empty-text="Belum ada data stok untuk bulan ini."
   >
-    <apexchart type="area" height="100%" width="100%" :options="chartOptions" :series="chartSeries" />
+    <ApexChart type="area" :options="chartOptions" :series="chartSeries" />
   </ChartCard>
 </template>
 
 <script setup>
 import { ref, computed, inject } from 'vue';
+import ApexChart from '@/Components/Shared/ApexChart.vue';
 import ChartCard from '@/Components/Shared/ChartCard.vue';
 import { baseChartOptions, chartTokens } from '@/utils/chartTheme';
 
