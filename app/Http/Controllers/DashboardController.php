@@ -216,12 +216,18 @@ class DashboardController extends Controller
             ->groupBy(fn ($row) => "{$row->shift}|{$row->time_interval}")
             ->map(fn ($rows) => $rows->pluck('feeder_id')->unique()->count());
         $activeFeederCount = count($activeFeederIds);
-        $arusFilled = $activeFeederCount === 0 ? 0 : $filledFeedersPerInterval
-            ->filter(function ($count, $compositeKey) use ($intervals, $activeFeederCount) {
-                [, $interval] = explode('|', $compositeKey, 2);
-                return $count >= $activeFeederCount && in_array($interval, $intervals, true);
-            })
-            ->count();
+        // Hanya interval dalam cakupan (interval di luar daftar shift diabaikan)
+        $inScope = $filledFeedersPerInterval->filter(function ($count, $compositeKey) use ($intervals) {
+            [, $interval] = explode('|', $compositeKey, 2);
+            return in_array($interval, $intervals, true);
+        });
+        // Lengkap = semua penyulang aktif terisi; sebagian = sudah ada isian tapi belum semua penyulang.
+        // Tanpa "sebagian", interval yang kurang satu penyulang membuat Dashboard menampilkan "Belum diisi".
+        $arusFilled = $activeFeederCount === 0 ? 0 : $inScope->filter(fn ($count) => $count >= $activeFeederCount)->count();
+        $arusPartial = $activeFeederCount === 0 ? 0 : $inScope->filter(fn ($count) => $count < $activeFeederCount)->count();
+        // Sel terisi (penyulang × interval) untuk panjang progress bar
+        $arusCellsFilled = (int) $inScope->sum(fn ($count) => min($count, $activeFeederCount));
+        $arusCellsTotal = count($intervals) * $activeFeederCount;
 
         // kWh: satu catatan per engine & per penyulang per hari
         $kwhFilled = KwhEngineLog::where('recorded_date', $targetDate)->distinct()->count('engine')
@@ -245,6 +251,9 @@ class DashboardController extends Controller
                     'scope' => $isToday ? $shift['label'] : 'Harian (3 shift)',
                     'filled' => $arusFilled,
                     'total' => count($intervals),
+                    'partial' => $arusPartial,
+                    'cells_filled' => $arusCellsFilled,
+                    'cells_total' => $arusCellsTotal,
                     'unit' => 'interval',
                     'href' => $isToday
                         ? "/monitoring-arus?date={$targetDate}&shift={$shift['key']}"

@@ -12,17 +12,16 @@
             <div
               class="h-1.5 rounded-full bg-surface-muted overflow-hidden"
               role="progressbar"
-              :aria-valuenow="item.filled"
+              :aria-valuenow="percent(item)"
               aria-valuemin="0"
-              :aria-valuemax="item.total"
-              :aria-label="`${item.label}: ${item.filled} dari ${item.total} ${item.unit}`"
+              aria-valuemax="100"
+              :aria-label="`${item.label}: ${statusText(item)}`"
             >
               <div :class="['h-full rounded-full', isComplete(item) ? 'bg-ok' : 'bg-brand']" :style="{ width: percent(item) + '%' }"></div>
             </div>
             <p class="mt-1 text-caption tabular-nums text-fg-muted">
               <span v-if="isComplete(item)" class="text-ok font-medium">Lengkap</span>
-              <template v-else-if="item.filled === 0">Belum diisi</template>
-              <template v-else>{{ item.filled }}/{{ item.total }} {{ item.unit }}</template>
+              <template v-else>{{ statusText(item) }}</template>
               <template v-if="item.module === 'bbm' && item.filled === 0 && item.last_date"> · terakhir {{ item.last_date }}</template>
             </p>
           </template>
@@ -36,7 +35,7 @@
           :href="item.href"
           class="ml-auto inline-flex items-center gap-1 min-h-9 text-label font-medium text-brand-text hover:underline focus:outline-none focus-visible:ring-2 focus-visible:ring-brand rounded"
         >
-          {{ item.filled > 0 ? 'Lanjutkan' : 'Isi' }}
+          {{ hasAny(item) ? 'Lanjutkan' : 'Isi' }}
           <ArrowRight class="w-4 h-4" aria-hidden="true" />
         </Link>
       </li>
@@ -53,7 +52,9 @@ import { usePermission } from '@/composables/usePermission';
 import { formatDate } from '@/utils/format';
 
 const props = defineProps({
-  // { shift: {key,label}, date, items: [{ module, label, scope, filled, total|null, unit, href, view_permission, input_permission, last_date? }] }
+  // { shift: {key,label}, date, items: [{ module, label, scope, filled, total|null, unit, href, view_permission, input_permission,
+  //   last_date?, partial?, cells_filled?, cells_total? }] }
+  // Arus: filled = interval lengkap (semua penyulang), partial = interval terisi sebagian, cells_* = sel penyulang × interval
   progress: { type: Object, required: true },
   isToday: { type: Boolean, default: true },
 });
@@ -64,5 +65,19 @@ const { can } = usePermission();
 const visibleItems = computed(() => props.progress.items.filter((item) => can(item.view_permission)));
 
 const isComplete = (item) => item.total !== null && item.filled >= item.total;
-const percent = (item) => Math.min(100, Math.round((item.filled / item.total) * 100));
+const hasAny = (item) => item.filled > 0 || (item.partial ?? 0) > 0;
+
+// Panjang bar: arus memakai sel terisi (penyulang × interval) supaya isian sebagian tetap terlihat
+const percent = (item) => {
+  const ratio = item.cells_total ? item.cells_filled / item.cells_total : item.filled / item.total;
+  return Math.min(100, Math.round(ratio * 100));
+};
+
+const statusText = (item) => {
+  if (isComplete(item)) return 'Lengkap';
+  if (!hasAny(item)) return 'Belum diisi';
+  if (item.partial === undefined) return `${item.filled}/${item.total} ${item.unit}`;
+  const base = `${item.filled}/${item.total} ${item.unit} lengkap`;
+  return item.partial > 0 ? `${base} · ${item.partial} terisi sebagian` : base;
+};
 </script>
