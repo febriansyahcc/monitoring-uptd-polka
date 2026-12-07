@@ -99,7 +99,7 @@ class DesignSystemTest extends TestCase
             OperationalDisturbance::create([
                 'event_date' => Carbon::today()->toDateString(),
                 'event_time' => sprintf('0%d:00', $i + 1),
-                'disturbance_type' => 'Trip Feeder',
+                'disturbance_type' => 'Trip Penyulang',
                 'status' => $status,
                 'description' => 'uji',
             ]);

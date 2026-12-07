@@ -51,7 +51,7 @@ $posts = [
     '/monitoring-kwh/penyulang' => ['recorded_date' => $today, 'feeder' => array_key_first(KwhFeederLog::FEEDERS), 'pm800_ex' => 10],
     '/monitoring-operasi-engine/control-panel' => ['recorded_date' => $today, 'recorded_time' => '08:00', 'engine' => $engine, 'kw' => 100],
     '/monitoring-operasi-engine/engine-area' => ['recorded_date' => $today, 'recorded_time' => '08:00', 'engine' => $engine, 'turbo_speed_r' => 10],
-    '/monitoring-gangguan' => ['event_date' => $today, 'event_time' => '10:00', 'disturbance_type' => 'Trip Feeder', 'status' => 'Investigasi', 'description' => 'Contoh'],
+    '/monitoring-gangguan' => ['event_date' => $today, 'event_time' => '10:00', 'disturbance_type' => 'Trip Penyulang', 'status' => 'Investigasi', 'description' => 'Contoh'],
     '/monitoring-bbm' => ['recorded_date' => $today, 'daily_consumption' => 100, 'main_tank' => 5000, 'death_stock' => 200, 'unloading' => 0, 'estimated_daily_consumption' => 100],
 ];
 

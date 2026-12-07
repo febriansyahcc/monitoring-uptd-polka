@@ -6,6 +6,7 @@ use App\Exports\DisturbanceExport;
 use App\Exports\ExportWriter;
 use App\Http\Requests\ExportRequest;
 use Illuminate\Http\Request;
+use Illuminate\Validation\Rule;
 use App\Models\OperationalDisturbance;
 use Inertia\Inertia;
 use Carbon\Carbon;
@@ -13,11 +14,8 @@ use Carbon\Carbon;
 class DisturbanceMonitoringController extends Controller
 {
     public const DISTURBANCE_TYPES = [
-        'Trip Feeder',
-        'Pohon Tumbang',
-        'Sambaran Petir',
-        'Overload / Beban Lebih',
-        'Kerusakan Komponen',
+        'Trip Penyulang',
+        'Trip Engine',
         'Lain-lain',
     ];
 
@@ -101,7 +99,7 @@ class DisturbanceMonitoringController extends Controller
             'id' => 'nullable|integer|exists:operational_disturbances,id',
             'event_date' => 'required|date',
             'event_time' => 'required|string|max:10',
-            'disturbance_type' => 'required|string|max:100',
+            'disturbance_type' => ['required', Rule::in(self::DISTURBANCE_TYPES)],
             'status' => 'required|string|in:Dalam Penanganan,Selesai,Investigasi',
             'description' => 'nullable|string|max:1000',
             'operator_name' => 'nullable|string|max:100',

@@ -222,7 +222,7 @@ const emptyForm = () => ({
   id: null,
   event_date: todayLocal(),
   event_time: currentTime(),
-  disturbance_type: props.disturbanceTypes[0] || 'Trip Feeder',
+  disturbance_type: props.disturbanceTypes[0] || 'Trip Penyulang',
   status: 'Dalam Penanganan',
   description: '',
   operator_name: '',
