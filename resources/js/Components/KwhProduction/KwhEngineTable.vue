@@ -30,7 +30,6 @@
               <th colspan="2" class="py-2 px-3">Stand Akhir kWh Produksi</th>
               <th rowspan="2" class="py-2 px-3">Stand Akhir kWh PS</th>
               <th colspan="2" class="py-2 px-3">Flowmeter</th>
-              <th rowspan="2" class="py-2 px-3 text-fg-muted">Produksi</th>
               <th rowspan="2" class="py-2 px-4 min-w-[190px]">Terakhir diubah</th>
               <th v-if="canInput" rowspan="2" class="py-2 px-3 w-24">Aksi</th>
             </tr>
@@ -52,9 +51,6 @@
               <td class="py-3 px-3 text-right tabular-nums">{{ formatNumber(log.stand_kwh_ps) }}</td>
               <td class="py-3 px-3 text-right tabular-nums">{{ formatNumber(log.flowmeter_in) }}</td>
               <td class="py-3 px-3 text-right tabular-nums">{{ formatNumber(log.flowmeter_out) }}</td>
-              <td class="py-3 px-3 text-right tabular-nums font-semibold text-fg">
-                {{ formatNumber(log.produksi) }}
-              </td>
               <td class="py-3 px-4 text-center tabular-nums text-caption">
                 {{ log.last_modified !== '-' ? log.last_modified : '—' }}
               </td>
@@ -69,7 +65,7 @@
             </tr>
 
             <tr v-if="logs.length === 0">
-              <td :colspan="canInput ? 10 : 9" class="py-8 text-center text-fg-muted text-caption">
+              <td :colspan="canInput ? 9 : 8" class="py-8 text-center text-fg-muted text-caption">
                 Belum ada data kWh Engine untuk bulan ini.
               </td>
             </tr>
@@ -103,10 +99,6 @@
             <div v-for="field in fields" :key="field.key">
               <span class="text-caption text-fg-muted block">{{ field.label }}</span>
               <span class="tabular-nums text-fg">{{ formatNumber(log[field.key]) }}</span>
-            </div>
-            <div>
-              <span class="text-caption text-fg-muted block">Produksi</span>
-              <span class="tabular-nums font-semibold text-fg">{{ formatNumber(log.produksi) }}</span>
             </div>
           </div>
 
