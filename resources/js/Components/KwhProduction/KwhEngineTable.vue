@@ -28,7 +28,6 @@
               <th rowspan="2" class="py-2 px-4 text-left">Tanggal</th>
               <th rowspan="2" class="py-2 px-3 text-left">Engine</th>
               <th colspan="2" class="py-2 px-3">Stand Akhir kWh Produksi</th>
-              <th rowspan="2" class="py-2 px-3">Produksi<span class="block text-caption font-normal">(selisih Akhir)</span></th>
               <th rowspan="2" class="py-2 px-3">Stand Akhir kWh PS</th>
               <th colspan="2" class="py-2 px-3">Flowmeter</th>
               <th rowspan="2" class="py-2 px-4 min-w-[190px]">Terakhir diubah</th>
@@ -49,10 +48,6 @@
               <td class="py-3 px-3 font-medium">{{ log.engine_label }}</td>
               <td class="py-3 px-3 text-right tabular-nums">{{ formatNumber(log.stand_akhir) }}</td>
               <td class="py-3 px-3 text-right tabular-nums">{{ formatNumber(log.stand_edmi_mk10) }}</td>
-              <td class="py-3 px-3 text-right tabular-nums">
-                <span v-if="log.produksi !== null" class="font-medium text-fg">{{ formatNumber(log.produksi) }}</span>
-                <span v-else :class="['text-caption whitespace-nowrap', production(log).tone]" :title="production(log).title">{{ production(log).text }}</span>
-              </td>
               <td class="py-3 px-3 text-right tabular-nums">{{ formatNumber(log.stand_kwh_ps) }}</td>
               <td class="py-3 px-3 text-right tabular-nums">{{ formatNumber(log.flowmeter_in) }}</td>
               <td class="py-3 px-3 text-right tabular-nums">{{ formatNumber(log.flowmeter_out) }}</td>
@@ -70,7 +65,7 @@
             </tr>
 
             <tr v-if="logs.length === 0">
-              <td :colspan="canInput ? 10 : 9" class="py-8 text-center text-fg-muted text-caption">
+              <td :colspan="canInput ? 9 : 8" class="py-8 text-center text-fg-muted text-caption">
                 Belum ada data kWh Engine untuk bulan ini.
               </td>
             </tr>
@@ -101,11 +96,6 @@
           </div>
 
           <div class="grid grid-cols-2 gap-2 text-caption">
-            <div>
-              <span class="text-caption text-fg-muted block">Produksi</span>
-              <span v-if="log.produksi !== null" class="tabular-nums font-medium text-fg">{{ formatNumber(log.produksi) }}</span>
-              <span v-else :class="production(log).tone">{{ production(log).text }}</span>
-            </div>
             <div v-for="field in fields" :key="field.key">
               <span class="text-caption text-fg-muted block">{{ field.label }}</span>
               <span class="tabular-nums text-fg">{{ formatNumber(log[field.key]) }}</span>
@@ -281,12 +271,6 @@ watch(
     existingLog.value = found;
   }
 );
-
-// Keterangan bila produksi baris ini belum bisa dihitung
-const production = (log) =>
-  log.stand_akhir === null
-    ? { text: 'Akhir kosong', tone: 'text-warn', title: 'Isi stand Akhir agar produksi bisa dihitung' }
-    : { text: 'Stand awal', tone: 'text-fg-muted', title: 'Pencatatan pertama: produksi muncul mulai pencatatan berikutnya' };
 
 const openEditModal = (log) =>
   openModal(Object.fromEntries(Object.keys(emptyForm()).map((key) => [key, log[key] ?? emptyForm()[key]])), true);
