@@ -13,6 +13,7 @@ Logsheet Control Panel dan Engine Area untuk CAT #4 dan ABC #6. <span class="man
 - **Jenis engine**: **CAT #4** atau **ABC #6**. Setiap jenis memiliki parameter logsheet sendiri.
 - Tab **Control panel**: pembacaan panel kontrol generator per jam (tegangan, arus, daya, frekuensi, dsb.).
 - Tab **Engine area**: pemeriksaan kondisi mesin per jam (tekanan, temperatur, level, dsb.).
+- **Grafik tren**: di atas tabel, garis per jam untuk satu parameter. Pilih parameter (mis. Generator Ampere, Temperature) pada menu **Parameter**.
 - **Unduh**: simpan logsheet tanggal yang tampil, atau rentang hingga 31 hari, ke Excel (keempat logsheet CAT #4 & ABC #6) atau CSV per logsheet. Lihat bab **Mengunduh Data**.
 
 <figure class="manual-figure">

@@ -11,9 +11,10 @@ Stand kWh harian engine, penyulang, dan PS total. <span class="manual-badge">Aks
 
 - **Bulan**: pilih bulan yang ingin dilihat.
 - **Ringkasan bulan**: total produksi engine, total PS, dan jumlah hari yang sudah tercatat.
-- Tab **Engine**: stand akhir kWh produksi dan kWh PS per engine, beserta grafik produksi harian.
-- Tab **Penyulang**: stand akhir kWh produksi per penyulang.
-- Tab **PS Total**: kWh PS dan kWh digital per penyulang; nilai **PS Total** dihitung otomatis.
+- Tab **Engine**: stand akhir kWh produksi, kWh PS, dan flowmeter per engine, beserta grafik produksi harian dan grafik tren (kWh Akhir, EDMI MK10, Stand Akhir kWh PS, Flow In, Flow Out). Pilih engine dan parameter di atas grafik tren.
+- Tab **Penyulang**: stand akhir kWh produksi per penyulang, beserta grafik tren PM 800 dan EDMI MK10. Pilih penyulang di atas grafik.
+- Tab **PS Total**: satu catatan per hari berisi kWh PS, kWh Digital, dan **PS Total**, beserta grafik trennya. Ketiga nilai diisi manual oleh operator; PS Total **tidak** dihitung otomatis.
+- Pada grafik tren, tekan nama garis di legenda untuk menyembunyikan atau menampilkannya.
 - **Unduh**: simpan data bulan yang tampil, atau rentang hingga 12 bulan, ke Excel (tiga sheet: Engine, Penyulang, PS Total) atau CSV per bagian. Lihat bab **Mengunduh Data**.
 
 <figure class="manual-figure">
@@ -27,7 +28,7 @@ Stand kWh harian engine, penyulang, dan PS total. <span class="manual-badge">Aks
 
 1. Pilih tab yang sesuai (Engine, Penyulang, atau PS Total).
 2. Tekan tombol **Tambah Data ...** di kanan atas tabel.
-3. Isi tanggal dan angka stand meter pada formulir, lalu tekan simpan.
+3. Isi tanggal dan angka stand meter pada formulir, lalu tekan simpan. Untuk **PS Total**, cukup isi tanggal lalu kWh PS, kWh Digital, dan PS Total (minimal satu nilai).
 4. Kolom **Nama Operator** boleh dikosongkan; aplikasi otomatis memakai nama akun Anda.
 5. Data baru muncul di tabel. Kolom **Terakhir diubah** mencatat siapa dan kapan data diubah.
 
