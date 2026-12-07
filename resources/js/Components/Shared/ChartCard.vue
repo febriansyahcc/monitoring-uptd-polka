@@ -31,8 +31,10 @@
       <div v-if="!empty" :class="['w-full', heightClass]">
         <slot />
       </div>
-      <!-- Kosong: satu baris keterangan, bukan kotak setinggi grafik -->
-      <p v-else class="text-body text-fg-muted">{{ emptyText }}</p>
+      <!-- Kosong: keterangan singkat (atau slot `empty` untuk penjelasan lebih lengkap), bukan kotak setinggi grafik -->
+      <slot v-else name="empty">
+        <p class="text-body text-fg-muted">{{ emptyText }}</p>
+      </slot>
     </div>
   </section>
 </template>

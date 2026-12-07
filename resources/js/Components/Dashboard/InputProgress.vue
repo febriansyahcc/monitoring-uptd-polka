@@ -21,9 +21,17 @@
             </div>
             <p class="mt-1 text-caption tabular-nums text-fg-muted">
               <span v-if="isComplete(item)" class="text-ok font-medium">Lengkap</span>
+              <!-- kWh: dipecah per jenis (Engine x/4 · Penyulang y/7) supaya jelas yang kurang -->
+              <template v-else-if="item.breakdown">
+                <template v-for="(part, index) in item.breakdown" :key="part.label">
+                  <template v-if="index > 0"> · </template>
+                  <span :class="part.filled >= part.total ? 'text-ok' : ''">{{ part.label }} {{ part.filled }}/{{ part.total }}</span>
+                </template>
+              </template>
               <template v-else>{{ statusText(item) }}</template>
               <template v-if="item.module === 'bbm' && item.filled === 0 && item.last_date"> · terakhir {{ item.last_date }}</template>
             </p>
+            <p v-if="item.warning" class="mt-0.5 text-caption text-warn">{{ item.warning }}</p>
           </template>
           <p v-else class="text-caption tabular-nums text-fg-muted">
             {{ item.filled > 0 ? `${item.filled} ${item.unit}` : 'Belum ada catatan' }}

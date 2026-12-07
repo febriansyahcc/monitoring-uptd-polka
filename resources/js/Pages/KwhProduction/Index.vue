@@ -24,7 +24,13 @@
 
     <!-- Ringkasan bulan: satu strip, tanpa ikon -->
     <section class="grid grid-cols-3 gap-px bg-line border border-line rounded-lg overflow-hidden" aria-label="Ringkasan bulan">
-      <KpiStat label="Produksi engine" :value="formatQty(summary.totalProduksi, 0)" unit="kWh" hint="Bulan ini" />
+      <KpiStat
+        label="Produksi engine"
+        :value="hasProduction ? formatQty(summary.totalProduksi, 0) : null"
+        unit="kWh"
+        :hint="hasProduction ? 'Bulan ini' : 'Belum bisa dihitung bulan ini'"
+        info="Jumlah produksi semua engine bulan ini. Produksi tiap engine = stand “Akhir” dikurangi stand “Akhir” pencatatan sebelumnya."
+      />
       <KpiStat label="PS total" :value="formatQty(summary.totalPsTotal, 0)" unit="kWh" hint="Bulan ini" />
       <KpiStat :label="`Hari tercatat · ${activeTabLabel}`" :value="String(activeDays)" unit="hari" />
     </section>
@@ -41,7 +47,7 @@
         :groups="engineTrendGroups"
         empty-text="Belum ada data kWh Engine untuk bulan ini."
       />
-      <KwhEngineTable :logs="engineLogs" :engines="engines" :selectedMonth="selectedMonth" />
+      <KwhEngineTable :logs="engineLogs" :engines="engines" :selectedMonth="selectedMonth" :initialInputDate="initialInputDate" />
     </template>
 
     <template v-else-if="activeTab === 'penyulang'">
@@ -115,6 +121,13 @@ const tabs = [
 ];
 // Tab dibaca dari ?tab= agar tetap sama setelah pindah bulan (mis. setelah simpan data bulan lain)
 const activeTab = ref(queryParam(usePage().url, 'tab', tabs.map((tab) => tab.key), 'engine'));
+
+// ?input=YYYY-MM-DD (dari tombol Dashboard) = langsung buka form tambah data engine pada tanggal itu
+const inputParam = new URL(usePage().url, 'http://localhost').searchParams.get('input');
+const initialInputDate = /^\d{4}-\d{2}-\d{2}$/.test(inputParam ?? '') ? inputParam : null;
+
+// Produksi bulan ini terhitung bila ada minimal satu catatan dengan produksi (bukan hanya stand awal)
+const hasProduction = computed(() => props.engineLogs.some((log) => log.produksi !== null));
 
 const activeTabLabel = computed(() => ({ engine: 'engine', penyulang: 'penyulang', ps_total: 'PS total' })[activeTab.value]);
 const activeDays = computed(

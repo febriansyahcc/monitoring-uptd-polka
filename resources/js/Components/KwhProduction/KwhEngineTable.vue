@@ -28,6 +28,7 @@
               <th rowspan="2" class="py-2 px-4 text-left">Tanggal</th>
               <th rowspan="2" class="py-2 px-3 text-left">Engine</th>
               <th colspan="2" class="py-2 px-3">Stand Akhir kWh Produksi</th>
+              <th rowspan="2" class="py-2 px-3">Produksi<span class="block text-caption font-normal">(selisih Akhir)</span></th>
               <th rowspan="2" class="py-2 px-3">Stand Akhir kWh PS</th>
               <th colspan="2" class="py-2 px-3">Flowmeter</th>
               <th rowspan="2" class="py-2 px-4 min-w-[190px]">Terakhir diubah</th>
@@ -48,6 +49,10 @@
               <td class="py-3 px-3 font-medium">{{ log.engine_label }}</td>
               <td class="py-3 px-3 text-right tabular-nums">{{ formatNumber(log.stand_akhir) }}</td>
               <td class="py-3 px-3 text-right tabular-nums">{{ formatNumber(log.stand_edmi_mk10) }}</td>
+              <td class="py-3 px-3 text-right tabular-nums">
+                <span v-if="log.produksi !== null" class="font-medium text-fg">{{ formatNumber(log.produksi) }}</span>
+                <span v-else :class="['text-caption whitespace-nowrap', production(log).tone]" :title="production(log).title">{{ production(log).text }}</span>
+              </td>
               <td class="py-3 px-3 text-right tabular-nums">{{ formatNumber(log.stand_kwh_ps) }}</td>
               <td class="py-3 px-3 text-right tabular-nums">{{ formatNumber(log.flowmeter_in) }}</td>
               <td class="py-3 px-3 text-right tabular-nums">{{ formatNumber(log.flowmeter_out) }}</td>
@@ -65,7 +70,7 @@
             </tr>
 
             <tr v-if="logs.length === 0">
-              <td :colspan="canInput ? 9 : 8" class="py-8 text-center text-fg-muted text-caption">
+              <td :colspan="canInput ? 10 : 9" class="py-8 text-center text-fg-muted text-caption">
                 Belum ada data kWh Engine untuk bulan ini.
               </td>
             </tr>
@@ -96,6 +101,11 @@
           </div>
 
           <div class="grid grid-cols-2 gap-2 text-caption">
+            <div>
+              <span class="text-caption text-fg-muted block">Produksi</span>
+              <span v-if="log.produksi !== null" class="tabular-nums font-medium text-fg">{{ formatNumber(log.produksi) }}</span>
+              <span v-else :class="production(log).tone">{{ production(log).text }}</span>
+            </div>
             <div v-for="field in fields" :key="field.key">
               <span class="text-caption text-fg-muted block">{{ field.label }}</span>
               <span class="tabular-nums text-fg">{{ formatNumber(log[field.key]) }}</span>
@@ -130,6 +140,10 @@
           </FormField>
         </div>
 
+        <p v-if="existingLog" class="rounded-md bg-surface-muted px-3 py-2 text-caption text-fg-muted">
+          Data {{ existingLog.engine_label }} tanggal {{ formatDate(existingLog.recorded_date) }} sudah ada; nilai lama dimuat. Lengkapi kolom yang kosong lalu simpan.
+        </p>
+
         <div v-for="group in fieldGroups" :key="group.title" class="space-y-2">
           <p class="text-label font-medium text-fg">{{ group.title }}</p>
           <div class="grid grid-cols-2 gap-3">
@@ -143,6 +157,7 @@
               placeholder="0.00"
               v-model="form[field.key]"
               :error="form.errors[field.key]"
+              :hint="field.hint"
             />
           </div>
         </div>
@@ -159,7 +174,7 @@
 </template>
 
 <script setup>
-import { ref, computed } from 'vue';
+import { ref, computed, onMounted, watch } from 'vue';
 import { router, useForm } from '@inertiajs/vue3';
 import { Plus } from 'lucide-vue-next';
 import Modal from '@/Components/Shared/Modal.vue';
@@ -174,6 +189,8 @@ const props = defineProps({
   logs: { type: Array, required: true },
   engines: { type: Array, required: true },
   selectedMonth: { type: String, default: '' },
+  // Tanggal dari tombol Dashboard: form tambah data langsung dibuka pada tanggal ini
+  initialInputDate: { type: String, default: null },
 });
 
 const { can } = usePermission();
@@ -183,7 +200,7 @@ const fieldGroups = [
   {
     title: 'Stand Akhir kWh Produksi',
     fields: [
-      { key: 'stand_akhir', label: 'Akhir' },
+      { key: 'stand_akhir', label: 'Akhir', hint: 'Dipakai menghitung produksi harian (dibanding pencatatan sebelumnya)' },
       { key: 'stand_edmi_mk10', label: 'EDMI MK10' },
     ],
   },
@@ -231,6 +248,45 @@ const openModal = (data, editing) => {
 };
 
 const openAddModal = () => openModal({}, false);
+
+onMounted(() => {
+  if (props.initialInputDate && canInput.value) {
+    openModal({ recorded_date: props.initialInputDate }, false);
+  }
+});
+
+// Mode tambah: bila engine + tanggal sudah punya catatan di bulan ini, muat nilai lamanya
+// supaya kolom yang tidak diisi tidak tertimpa kosong saat disimpan
+const existingLog = ref(null);
+watch(
+  () => [showModal.value, isEditing.value, form.recorded_date, form.engine],
+  ([open, editing, date, engine]) => {
+    if (!open || editing) {
+      existingLog.value = null;
+      return;
+    }
+    const found = props.logs.find((log) => log.recorded_date === date && log.engine === engine) ?? null;
+    if (found && found !== existingLog.value) {
+      fields.forEach(({ key }) => {
+        form[key] = found[key] ?? null;
+      });
+      if (found.operator_name) form.operator_name = found.operator_name;
+    } else if (!found && existingLog.value) {
+      // Pindah ke engine/tanggal lain yang belum ada: kosongkan lagi nilai yang tadi dimuat
+      fields.forEach(({ key }) => {
+        form[key] = null;
+      });
+      form.operator_name = '';
+    }
+    existingLog.value = found;
+  }
+);
+
+// Keterangan bila produksi baris ini belum bisa dihitung
+const production = (log) =>
+  log.stand_akhir === null
+    ? { text: 'Akhir kosong', tone: 'text-warn', title: 'Isi stand Akhir agar produksi bisa dihitung' }
+    : { text: 'Stand awal', tone: 'text-fg-muted', title: 'Pencatatan pertama: produksi muncul mulai pencatatan berikutnya' };
 
 const openEditModal = (log) =>
   openModal(Object.fromEntries(Object.keys(emptyForm()).map((key) => [key, log[key] ?? emptyForm()[key]])), true);
