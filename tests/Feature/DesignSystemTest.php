@@ -161,6 +161,7 @@ class DesignSystemTest extends TestCase
 
                 $arus = $this->progressItem($page, 'arus');
                 $this->assertSame([0, 16], [$arus['filled'], $arus['total']]);
+                $this->assertSame([0, 0], [$arus['partial'], $arus['cells_filled']]);
                 $this->assertSame('/monitoring-arus?date=2026-10-12&shift=pagi', $arus['href']);
 
                 $this->assertSame(0, $this->progressItem($page, 'kwh')['filled']);
@@ -183,7 +184,7 @@ class DesignSystemTest extends TestCase
                 ]);
             }
         }
-        // 1 interval baru terisi sebagian -> belum dihitung
+        // 1 interval baru terisi sebagian -> bukan "lengkap", tetapi dihitung sebagai "sebagian"
         CurrentLogRecord::create([
             'recorded_date' => '2026-10-12', 'shift' => 'pagi', 'time_interval' => '10.00',
             'feeder_id' => $feederIds->first(), 'current_value' => 10,
@@ -198,9 +199,35 @@ class DesignSystemTest extends TestCase
 
         $this->actingAs($this->admin())
             ->get('/')
-            ->assertInertia(function (Assert $page) {
+            ->assertInertia(function (Assert $page) use ($feederIds) {
                 $arus = $this->progressItem($page, 'arus');
                 $this->assertSame([3, 16], [$arus['filled'], $arus['total']]);
+                $this->assertSame(1, $arus['partial']);
+                $this->assertSame([3 * $feederIds->count() + 1, 16 * $feederIds->count()], [$arus['cells_filled'], $arus['cells_total']]);
+            });
+    }
+
+    public function test_input_progress_shows_partial_when_one_feeder_is_always_empty(): void
+    {
+        // Kasus lapangan: satu penyulang (mis. Galala 2) tidak pernah diisi -> sebelumnya "Belum diisi"
+        Carbon::setTestNow(Carbon::parse('2026-10-12 11:00', config('app.timezone')));
+        $feederIds = Feeder::where('is_active', true)->pluck('id');
+
+        foreach (['08.30', '09.00'] as $interval) {
+            foreach ($feederIds->slice(1) as $id) {
+                CurrentLogRecord::create([
+                    'recorded_date' => '2026-10-12', 'shift' => 'pagi', 'time_interval' => $interval,
+                    'feeder_id' => $id, 'current_value' => 10,
+                ]);
+            }
+        }
+
+        $this->actingAs($this->admin())
+            ->get('/')
+            ->assertInertia(function (Assert $page) use ($feederIds) {
+                $arus = $this->progressItem($page, 'arus');
+                $this->assertSame([0, 2], [$arus['filled'], $arus['partial']]);
+                $this->assertSame(2 * ($feederIds->count() - 1), $arus['cells_filled']);
             });
     }
 
