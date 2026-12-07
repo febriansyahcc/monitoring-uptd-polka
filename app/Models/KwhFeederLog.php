@@ -37,9 +37,6 @@ class KwhFeederLog extends Model
         'pm800_im',
         'edmi_mk10_ex',
         'edmi_mk10_im',
-        'kwh_ps',
-        'kwh_digital',
-        'ps_total',
         'operator_name',
         'last_modified_time',
         'last_modified_date',
@@ -48,8 +45,7 @@ class KwhFeederLog extends Model
     public const STAND_FIELDS = ['pm800_ex', 'pm800_im', 'edmi_mk10_ex', 'edmi_mk10_im'];
 
     /**
-     * Baris dalam periode (inklusif), urut tanggal lalu penyulang. Dipakai halaman & unduhan;
-     * pemisahan tab Penyulang/PS Total lewat hasStand()/hasPs().
+     * Baris dalam periode (inklusif), urut tanggal lalu penyulang. Dipakai halaman & unduhan.
      */
     public function scopeInPeriod(Builder $query, CarbonInterface $start, CarbonInterface $end): Builder
     {
@@ -59,30 +55,11 @@ class KwhFeederLog extends Model
             ->orderBy('feeder');
     }
 
-    public function hasStand(): bool
-    {
-        return collect(self::STAND_FIELDS)->contains(fn ($field) => $this->{$field} !== null);
-    }
-
-    public function hasPs(): bool
-    {
-        return $this->ps_total !== null;
-    }
-
     protected static function boot()
     {
         parent::boot();
 
         static::saving(function ($model) {
-            // Auto calculate PS Total; null = bagian PS belum diisi (tab PS Total)
-            if ($model->kwh_ps === null && $model->kwh_digital === null) {
-                $model->ps_total = null;
-            } else {
-                $model->kwh_ps = floatval($model->kwh_ps ?: 0);
-                $model->kwh_digital = floatval($model->kwh_digital ?: 0);
-                $model->ps_total = $model->kwh_ps + $model->kwh_digital;
-            }
-
             // Auto Audit Trail
             $now = Carbon::now();
             $model->last_modified_time = $now->format('H:i:s');

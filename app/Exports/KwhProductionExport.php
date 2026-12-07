@@ -8,6 +8,7 @@ use App\Exports\Support\ExportPeriod;
 use App\Exports\Support\ExportSheet;
 use App\Models\KwhEngineLog;
 use App\Models\KwhFeederLog;
+use App\Models\KwhPsLog;
 use Generator;
 
 /**
@@ -68,7 +69,6 @@ class KwhProductionExport implements Exportable
 
             new ExportSheet('ps_total', 'PS Total', [
                 ExportColumn::date('Tanggal'),
-                ExportColumn::text('Penyulang', 22),
                 ExportColumn::decimal('kWh PS'),
                 ExportColumn::decimal('kWh Digital'),
                 ExportColumn::decimal('PS Total (kWh)'),
@@ -101,11 +101,7 @@ class KwhProductionExport implements Exportable
 
     private function feederRows(): Generator
     {
-        foreach ($this->feederLogs() as $log) {
-            if (! $log->hasStand()) {
-                continue;
-            }
-
+        foreach (KwhFeederLog::inPeriod($this->period->start, $this->period->end)->lazy(500) as $log) {
             yield [
                 $log->recorded_date,
                 KwhFeederLog::FEEDERS[$log->feeder] ?? $log->feeder,
@@ -120,25 +116,15 @@ class KwhProductionExport implements Exportable
 
     private function psRows(): Generator
     {
-        foreach ($this->feederLogs() as $log) {
-            if (! $log->hasPs()) {
-                continue;
-            }
-
+        foreach (KwhPsLog::inPeriod($this->period->start, $this->period->end)->lazy(500) as $log) {
             yield [
                 $log->recorded_date,
-                KwhFeederLog::FEEDERS[$log->feeder] ?? $log->feeder,
                 $log->kwh_ps,
                 $log->kwh_digital,
                 $log->ps_total,
                 ...$this->audit($log),
             ];
         }
-    }
-
-    private function feederLogs(): iterable
-    {
-        return KwhFeederLog::inPeriod($this->period->start, $this->period->end)->lazy(500);
     }
 
     private function audit($log): array

@@ -4,6 +4,7 @@ namespace Tests\Feature\Export;
 
 use App\Models\KwhEngineLog;
 use App\Models\KwhFeederLog;
+use App\Models\KwhPsLog;
 use App\Models\OperationalDisturbance;
 use App\Models\User;
 use Carbon\Carbon;
@@ -122,10 +123,12 @@ class MonthlyModulesExportTest extends TestCase
         KwhEngineLog::create(['recorded_date' => '2026-11-01', 'engine' => 'CAT_4', 'stand_akhir' => 1250.5, 'flowmeter_in' => 10]);
         KwhEngineLog::create(['recorded_date' => '2026-11-01', 'engine' => 'GMT_3', 'stand_akhir' => 500]);
 
-        // Baris penyulang: satu hanya stand, satu hanya PS, satu keduanya
         KwhFeederLog::create(['recorded_date' => '2026-11-01', 'feeder' => 'HITU', 'pm800_ex' => 77.25]);
-        KwhFeederLog::create(['recorded_date' => '2026-11-01', 'feeder' => 'WAYAME_1', 'kwh_ps' => 3, 'kwh_digital' => 4]);
-        KwhFeederLog::create(['recorded_date' => '2026-11-02', 'feeder' => 'GALALA_1', 'edmi_mk10_im' => 12, 'kwh_ps' => 1, 'kwh_digital' => 1.5]);
+        KwhFeederLog::create(['recorded_date' => '2026-11-02', 'feeder' => 'GALALA_1', 'edmi_mk10_im' => 12]);
+
+        // PS Total per tanggal, diisi manual (tidak harus = kWh PS + kWh Digital)
+        KwhPsLog::create(['recorded_date' => '2026-11-01', 'kwh_ps' => 3, 'kwh_digital' => 4, 'ps_total' => 7]);
+        KwhPsLog::create(['recorded_date' => '2026-11-02', 'kwh_ps' => 1, 'kwh_digital' => 1.5, 'ps_total' => 3]);
     }
 
     public function test_kwh_xlsx_has_three_sheets_with_production(): void
@@ -148,8 +151,8 @@ class MonthlyModulesExportTest extends TestCase
         $this->assertSame('', $engine[1][7] ?? '', 'tanpa stand sebelumnya → produksi kosong, bukan 0');
 
         $this->assertSame(['Hitu', 'Galala 1 (MVTIC #2)'], array_column($sheets['Penyulang'], 1));
-        $this->assertSame(['Wayame 1', 'Galala 1 (MVTIC #2)'], array_column($sheets['PS Total'], 1));
-        $this->assertEquals(7, $sheets['PS Total'][0][4]);
+        $this->assertCount(2, $sheets['PS Total']);
+        $this->assertEquals(7, $sheets['PS Total'][0][3]);
     }
 
     public function test_kwh_csv_section_and_validation(): void
@@ -162,8 +165,8 @@ class MonthlyModulesExportTest extends TestCase
         $response->assertHeader('content-disposition', 'attachment; filename=kwh-produksi_ps_total_2026-11.csv');
 
         $lines = $this->csvLines($response->streamedContent());
-        $this->assertStringStartsWith('Tanggal;Penyulang;"kWh PS";"kWh Digital";"PS Total (kWh)"', $lines[0]);
-        $this->assertStringStartsWith('02/11/2026;"Galala 1 (MVTIC #2)";1;1,5;2,5;', $lines[2]);
+        $this->assertStringStartsWith('Tanggal;"kWh PS";"kWh Digital";"PS Total (kWh)"', $lines[0]);
+        $this->assertStringStartsWith('02/11/2026;1;1,5;3;', $lines[2]);
 
         $this->actingAs($this->manager())
             ->getJson('/monitoring-kwh/export?format=csv&section=solar')

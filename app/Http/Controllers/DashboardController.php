@@ -7,6 +7,7 @@ use App\Models\Feeder;
 use App\Models\CurrentLogRecord;
 use App\Models\KwhEngineLog;
 use App\Models\KwhFeederLog;
+use App\Models\KwhPsLog;
 use App\Models\OperationalDisturbance;
 use App\Models\FuelStock;
 use Inertia\Inertia;
@@ -92,16 +93,16 @@ class DashboardController extends Controller
         // Last 7 days trend ending at selected date
         $trendStart = $selectedDate->copy()->subDays(6);
         $engineLogsTrend = KwhEngineLog::withProduction($trendStart, $selectedDate);
-        $feederLogsTrend = KwhFeederLog::whereBetween('recorded_date', [$trendStart->toDateString(), $targetDate])->get();
+        $psLogsTrend = KwhPsLog::whereBetween('recorded_date', [$trendStart->toDateString(), $targetDate])->get();
 
         $last7DaysKwh = collect(range(6, 0))
             ->map(fn ($daysAgo) => $selectedDate->copy()->subDays($daysAgo)->format('Y-m-d'))
-            ->filter(fn ($date) => $engineLogsTrend->contains('recorded_date', $date) || $feederLogsTrend->contains('recorded_date', $date))
+            ->filter(fn ($date) => $engineLogsTrend->contains('recorded_date', $date) || $psLogsTrend->contains('recorded_date', $date))
             ->values()
             ->map(fn ($date) => [
                 'date' => Carbon::parse($date)->format('d/m'),
                 'kwh_total' => floatval($engineLogsTrend->where('recorded_date', $date)->sum('produksi')),
-                'kwh_ps' => floatval($feederLogsTrend->where('recorded_date', $date)->sum('ps_total')),
+                'kwh_ps' => floatval($psLogsTrend->where('recorded_date', $date)->sum('ps_total')),
             ]);
 
         // 3. OPERATIONAL DISTURBANCES SUMMARY
