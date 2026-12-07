@@ -3,8 +3,10 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Carbon\Carbon;
+use Carbon\CarbonInterface;
 
 class OperationalDisturbance extends Model
 {
@@ -20,6 +22,19 @@ class OperationalDisturbance extends Model
         'last_modified_time',
         'last_modified_date',
     ];
+
+    /**
+     * Kejadian dalam periode (inklusif). Halaman: terbaru dulu ('desc');
+     * unduhan: kronologis ('asc').
+     */
+    public function scopeInPeriod(Builder $query, CarbonInterface $start, CarbonInterface $end, string $direction = 'desc'): Builder
+    {
+        return $query
+            ->whereBetween('event_date', [$start->toDateString(), $end->toDateString()])
+            ->orderBy('event_date', $direction)
+            ->orderBy('event_time', $direction)
+            ->orderBy('id', $direction);
+    }
 
     protected static function boot()
     {

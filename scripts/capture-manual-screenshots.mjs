@@ -101,6 +101,15 @@ const SHOTS = [
   { name: 'gangguan-form', path: '/monitoring-gangguan', click: 'Catat Gangguan Baru', modal: true },
   { name: 'bbm', path: '/monitoring-bbm' },
   { name: 'bbm-form', path: '/monitoring-bbm', click: 'Tambah Data Stok BBM', modal: true },
+  // Tombol Unduh dipilih lewat selector (teks "Unduh" juga ada di tempat lain)
+  { name: 'unduh-menu', path: '/monitoring-bbm', clickSelector: 'button[aria-haspopup="menu"]' },
+  {
+    name: 'unduh-rentang',
+    path: '/monitoring-bbm',
+    clickSelector: 'button[aria-haspopup="menu"]',
+    click: 'Rentang khusus…',
+    modal: true,
+  },
   { name: 'users', path: '/users' },
   { name: 'users-form', path: '/users', click: 'Tambah pengguna', modal: true },
   { name: 'profil', path: '/profil' },
@@ -148,6 +157,10 @@ try {
     await page.setViewport(shot.viewport ?? DESKTOP);
     await page.goto(`${BASE}${shot.path}`, { waitUntil: 'networkidle0', timeout: 60000 });
     await settle();
+    if (shot.clickSelector) {
+      await page.locator(shot.clickSelector).click();
+      await sleep(500);
+    }
     if (shot.click) {
       await page.locator(`::-p-text(${shot.click})`).click();
       await sleep(shot.modal ? 700 : 1200);

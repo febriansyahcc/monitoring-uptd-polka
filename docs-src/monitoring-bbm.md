@@ -13,6 +13,7 @@ Stok tangki, pemakaian, unloading, dan ketahanan stok (HOP). <span class="manual
 - **Peringatan**: muncul bila stok menipis atau kritis, sebagai pengingat untuk mengajukan unloading BBM.
 - **Ringkasan**: stok netto terakhir, ketahanan stok (HOP), total pemakaian, dan total unloading bulan ini.
 - **Grafik & tabel**: perkembangan stok harian.
+- **Unduh**: simpan data stok bulan yang tampil, atau rentang hingga 12 bulan, ke Excel atau CSV. Lihat bab **Mengunduh Data**.
 
 <figure class="manual-figure">
 

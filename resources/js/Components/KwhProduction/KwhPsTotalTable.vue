@@ -4,8 +4,8 @@
       <!-- Card Header -->
       <div class="p-4 sm:p-5 border-b flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-line">
         <div>
-          <h2 class="text-section font-semibold text-fg">PS Total per penyulang</h2>
-          <p class="text-caption text-fg-muted">kWh PS dan kWh Digital per penyulang, PS Total dihitung otomatis</p>
+          <h2 class="text-section font-semibold text-fg">PS Total harian</h2>
+          <p class="text-caption text-fg-muted">kWh PS, kWh Digital, dan PS Total per hari, diisi manual oleh operator</p>
         </div>
 
         <Button v-if="canInput" class="self-start sm:self-auto" @click="openAddModal">
@@ -20,7 +20,6 @@
           <thead>
             <tr class="border-b text-label font-medium text-center bg-surface-muted text-fg-muted border-line">
               <th class="py-3 px-4 text-left">Tanggal</th>
-              <th class="py-3 px-3 text-left">Penyulang</th>
               <th class="py-3 px-3">kWh PS</th>
               <th class="py-3 px-3">kWh Digital</th>
               <th class="py-3 px-3">PS Total</th>
@@ -31,7 +30,6 @@
           <tbody class="divide-y divide-line">
             <tr v-for="log in logs" :key="log.id" class="transition-colors hover:bg-surface-muted">
               <td class="py-3 px-4 tabular-nums">{{ formatDate(log.recorded_date) }}</td>
-              <td class="py-3 px-3 font-medium">{{ log.feeder_label }}</td>
               <td class="py-3 px-3 text-right tabular-nums">{{ formatNumber(log.kwh_ps) }}</td>
               <td class="py-3 px-3 text-right tabular-nums">{{ formatNumber(log.kwh_digital) }}</td>
               <td class="py-3 px-3 text-right tabular-nums font-semibold text-fg">{{ formatNumber(log.ps_total) }}</td>
@@ -40,8 +38,8 @@
               </td>
               <td v-if="canInput" class="py-3 px-3 text-center">
                 <RowActions
-                  :editLabel="`Edit ${log.feeder_label} ${formatDate(log.recorded_date)}`"
-                  :deleteLabel="`Hapus ${log.feeder_label} ${formatDate(log.recorded_date)}`"
+                  :editLabel="`Edit PS Total ${formatDate(log.recorded_date)}`"
+                  :deleteLabel="`Hapus PS Total ${formatDate(log.recorded_date)}`"
                   @edit="openEditModal(log)"
                   @delete="deleteEntry(log)"
                 />
@@ -49,7 +47,7 @@
             </tr>
 
             <tr v-if="logs.length === 0">
-              <td :colspan="canInput ? 7 : 6" class="py-8 text-center text-fg-muted text-caption">
+              <td :colspan="canInput ? 6 : 5" class="py-8 text-center text-fg-muted text-caption">
                 Belum ada data PS Total untuk bulan ini.
               </td>
             </tr>
@@ -67,13 +65,12 @@
           <div class="flex items-center justify-between gap-3 border-b pb-2 border-line">
             <div>
               <span class="font-medium tabular-nums text-body text-fg">{{ formatDate(log.recorded_date) }}</span>
-              <span class="ml-2 text-body text-fg-muted">{{ log.feeder_label }}</span>
             </div>
             <RowActions
               v-if="canInput"
               size="lg"
-              :editLabel="`Edit ${log.feeder_label} ${formatDate(log.recorded_date)}`"
-              :deleteLabel="`Hapus ${log.feeder_label} ${formatDate(log.recorded_date)}`"
+              :editLabel="`Edit PS Total ${formatDate(log.recorded_date)}`"
+              :deleteLabel="`Hapus PS Total ${formatDate(log.recorded_date)}`"
               @edit="openEditModal(log)"
               @delete="deleteEntry(log)"
             />
@@ -110,25 +107,14 @@
       </template>
 
       <form id="kwh-ps-total-form" @submit.prevent="submitForm" class="space-y-4">
-        <div class="grid grid-cols-2 gap-3">
-          <FormField label="Tanggal" type="date" v-model="form.recorded_date" :error="form.errors.recorded_date" :disabled="isEditing" required />
-          <FormField label="Penyulang" :error="form.errors.feeder" required v-slot="{ id, inputClass, describedBy }">
-            <select :id="id" v-model="form.feeder" required :disabled="isEditing" :class="inputClass" :aria-describedby="describedBy">
-              <option value="" disabled>— Pilih —</option>
-              <option v-for="feeder in feeders" :key="feeder.key" :value="feeder.key">{{ feeder.label }}</option>
-            </select>
-          </FormField>
-        </div>
+        <FormField label="Tanggal" type="date" v-model="form.recorded_date" :error="form.errors.recorded_date" :disabled="isEditing" required />
 
         <div class="grid grid-cols-2 gap-3">
           <FormField label="kWh PS" type="number" step="0.01" min="0" placeholder="0.00" v-model="form.kwh_ps" :error="form.errors.kwh_ps" />
           <FormField label="kWh Digital" type="number" step="0.01" min="0" placeholder="0.00" v-model="form.kwh_digital" :error="form.errors.kwh_digital" />
         </div>
 
-        <div class="p-3 rounded-lg bg-surface-muted border border-line flex items-center justify-between text-fg tabular-nums">
-          <span>PS Total (Auto):</span>
-          <span class="text-body">{{ formatNumber(calculatedPsTotal) }} kWh</span>
-        </div>
+        <FormField label="PS Total" type="number" step="0.01" min="0" placeholder="0.00" v-model="form.ps_total" :error="form.errors.ps_total" />
 
         <FormField label="Nama Operator" v-model="form.operator_name" :error="form.errors.operator_name" placeholder="Kosongkan untuk memakai nama akun" />
       </form>
@@ -155,7 +141,6 @@ import { formatDate, formatNumber } from '@/utils/format';
 
 const props = defineProps({
   logs: { type: Array, required: true },
-  feeders: { type: Array, required: true },
   selectedMonth: { type: String, default: '' },
 });
 
@@ -167,15 +152,13 @@ const isEditing = ref(false);
 
 const emptyForm = () => ({
   recorded_date: todayLocal(),
-  feeder: '',
   kwh_ps: null,
   kwh_digital: null,
+  ps_total: null,
   operator_name: '',
 });
 
 const form = useForm(emptyForm());
-
-const calculatedPsTotal = computed(() => (parseFloat(form.kwh_ps) || 0) + (parseFloat(form.kwh_digital) || 0));
 
 const openModal = (data, editing) => {
   isEditing.value = editing;
@@ -208,7 +191,7 @@ const submitForm = () => {
 };
 
 const deleteEntry = (log) => {
-  if (confirm(`Hapus data PS Total ${log.feeder_label} tanggal ${formatDate(log.recorded_date)}?`)) {
+  if (confirm(`Hapus data PS Total tanggal ${formatDate(log.recorded_date)}?`)) {
     router.delete(`/monitoring-kwh/ps-total/${log.id}`, { preserveScroll: true, preserveState: true });
   }
 };

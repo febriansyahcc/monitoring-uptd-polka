@@ -111,7 +111,7 @@
   <div class="grid grid-cols-1 lg:grid-cols-2 gap-4 sm:gap-5">
     <Card :title="isToday ? 'Beban arus hari ini' : `Beban arus ${formatDate(selectedDate)}`" description="Total semua penyulang per interval">
       <div v-if="currentChartData.length" class="h-64">
-        <apexchart type="area" height="100%" width="100%" :options="currentChartOptions" :series="currentChartSeries" />
+        <ApexChart type="area" :options="currentChartOptions" :series="currentChartSeries" />
       </div>
       <p v-else class="text-body text-fg-muted">
         {{ isToday ? 'Belum ada data arus hari ini.' : `Belum ada data arus pada ${formatDate(selectedDate)}.` }}
@@ -120,7 +120,7 @@
 
     <Card :title="isToday ? 'Produksi kWh 7 hari terakhir' : `Produksi kWh 7 hari s.d. ${formatDate(selectedDate)}`" description="Produksi engine dan PS total penyulang">
       <div v-if="kwhTrend.length" class="h-64">
-        <apexchart type="bar" height="100%" width="100%" :options="kwhChartOptions" :series="kwhChartSeries" />
+        <ApexChart type="bar" :options="kwhChartOptions" :series="kwhChartSeries" />
       </div>
       <p v-else class="text-body text-fg-muted">Belum ada data produksi dalam 7 hari terakhir.</p>
     </Card>
@@ -153,6 +153,7 @@
 
 <script setup>
 import { computed, inject, ref, watch } from 'vue';
+import ApexChart from '@/Components/Shared/ApexChart.vue';
 import { Head, Link, router } from '@inertiajs/vue3';
 import { usePermission } from '@/composables/usePermission';
 import Card from '@/Components/Shared/Card.vue';

@@ -110,7 +110,7 @@ import { ref, computed, onMounted, onBeforeUnmount, nextTick } from 'vue';
 import { Head, Link } from '@inertiajs/vue3';
 import {
   ArrowRight, Printer, Search, BookOpen, LogIn, ShieldCheck, LayoutDashboard, Activity, Zap, Cpu,
-  AlertTriangle, Fuel, Users, HelpCircle,
+  AlertTriangle, Fuel, Users, HelpCircle, Download,
 } from 'lucide-vue-next';
 import Button from '@/Components/Shared/Button.vue';
 import ManualBlock from '@/Components/Manual/ManualBlock.vue';
@@ -118,7 +118,7 @@ import { usePermission } from '@/composables/usePermission';
 import { NAV_ITEMS, ROLE_LABELS } from '@/utils/navigation';
 import { MANUAL_META, MANUAL_SECTIONS } from '@/utils/manual';
 
-const ICONS = { BookOpen, LogIn, ShieldCheck, LayoutDashboard, Activity, Zap, Cpu, AlertTriangle, Fuel, Users, HelpCircle };
+const ICONS = { BookOpen, LogIn, ShieldCheck, LayoutDashboard, Activity, Zap, Cpu, AlertTriangle, Fuel, Users, HelpCircle, Download };
 const iconOf = (section) => ICONS[section.icon] ?? BookOpen;
 
 const { can, user } = usePermission();

@@ -250,7 +250,7 @@ class Phase1BugFixTest extends TestCase
         OperationalDisturbance::create([
             'event_date' => Carbon::today()->subMonthsNoOverflow(2)->toDateString(),
             'event_time' => '10:00',
-            'disturbance_type' => 'Trip Feeder',
+            'disturbance_type' => 'Trip Penyulang',
             'status' => 'Selesai',
         ]);
 

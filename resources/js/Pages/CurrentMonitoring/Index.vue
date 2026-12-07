@@ -18,6 +18,15 @@
         @update:modelValue="selectShift"
       />
       <Segmented v-model="activeTab" :options="tabs" label="Jenis tabel" tabs class="sm:ml-auto" />
+      <ExportMenu
+        class="ml-auto sm:ml-0"
+        url="/monitoring-arus"
+        granularity="day"
+        :params="{ date: selectedDate, shift: selectedShift }"
+        :max-span="31"
+        :sections="exportSections"
+        range-note="Rentang khusus memuat semua shift (malam, pagi, sore)."
+      />
     </div>
 
     <!-- Interactive Line Chart -->
@@ -55,6 +64,7 @@ import InteractiveLineChart from '@/Components/CurrentMonitoring/InteractiveLine
 import AdaptiveDataTable from '@/Components/CurrentMonitoring/AdaptiveDataTable.vue';
 import PhaseCurrentTable from '@/Components/CurrentMonitoring/PhaseCurrentTable.vue';
 import Segmented from '@/Components/Shared/Segmented.vue';
+import ExportMenu from '@/Components/Shared/ExportMenu.vue';
 
 const SHIFT_LABELS = { pagi: 'Pagi', sore: 'Sore', malam: 'Malam' };
 
@@ -79,6 +89,12 @@ const tabs = [
 // Label pendek untuk pilihan shift (jam shift: pagi 08–16, sore 16–24, malam 00–08)
 const shiftOptions = computed(() => (props.shifts ?? []).map((s) => ({ key: s.key, label: SHIFT_LABELS[s.key] ?? s.key })));
 const activeTab = ref('penyulang');
+
+// Bagian unduhan = jenis tabel; tab aktif didahulukan
+const exportSections = computed(() => [
+  ...tabs.filter((tab) => tab.key === activeTab.value),
+  ...tabs.filter((tab) => tab.key !== activeTab.value),
+]);
 
 const filterDate = ref(props.selectedDate);
 

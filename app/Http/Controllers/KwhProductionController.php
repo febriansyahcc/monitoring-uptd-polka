@@ -2,11 +2,15 @@
 
 namespace App\Http\Controllers;
 
+use App\Exports\ExportWriter;
+use App\Exports\KwhProductionExport;
+use App\Http\Requests\ExportRequest;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 use App\Models\KwhEngineLog;
 use App\Models\KwhFeederLog;
+use App\Models\KwhPsLog;
 use Inertia\Inertia;
 use Carbon\Carbon;
 
@@ -17,7 +21,8 @@ class KwhProductionController extends Controller
         $selectedMonth = $request->input('month', Carbon::now()->format('Y-m'));
 
         try {
-            $parsedDate = Carbon::createFromFormat('Y-m', $selectedMonth);
+            // '!' = hari diset ke 1; tanpa itu, dibuka tgl 29–31 bulan Februari meluap ke Maret.
+            $parsedDate = Carbon::createFromFormat('!Y-m', $selectedMonth);
         } catch (\Exception $e) {
             $parsedDate = Carbon::now();
             $selectedMonth = $parsedDate->format('Y-m');
@@ -45,14 +50,8 @@ class KwhProductionController extends Controller
                 'last_modified' => $this->formatLastModified($log),
             ]);
 
-        // PENYULANG
-        $feederLogs = KwhFeederLog::whereBetween('recorded_date', [$monthStart->toDateString(), $monthEnd->toDateString()])
-            ->orderBy('recorded_date', 'asc')
-            ->orderBy('feeder', 'asc')
-            ->get();
-
-        // Satu baris (tanggal + penyulang) bisa berisi stand akhir (tab Penyulang) dan/atau PS (tab PS Total)
-        $formattedFeederLogs = $feederLogs->filter->hasStand()->values()->map(fn ($log) => [
+        // PENYULANG: stand akhir per penyulang
+        $formattedFeederLogs = KwhFeederLog::inPeriod($monthStart, $monthEnd)->get()->map(fn ($log) => [
             'id' => $log->id,
             'recorded_date' => $log->recorded_date,
             'feeder' => $log->feeder,
@@ -65,16 +64,13 @@ class KwhProductionController extends Controller
             'last_modified' => $this->formatLastModified($log),
         ]);
 
-        $psLogs = $feederLogs->filter->hasPs()->values();
-
-        $formattedPsLogs = $psLogs->map(fn ($log) => [
+        // PS TOTAL: satu catatan per tanggal, semua nilai diisi manual
+        $formattedPsLogs = KwhPsLog::inPeriod($monthStart, $monthEnd)->get()->map(fn ($log) => [
             'id' => $log->id,
             'recorded_date' => $log->recorded_date,
-            'feeder' => $log->feeder,
-            'feeder_label' => KwhFeederLog::FEEDERS[$log->feeder] ?? $log->feeder,
             'kwh_ps' => $this->toFloat($log->kwh_ps),
             'kwh_digital' => $this->toFloat($log->kwh_digital),
-            'ps_total' => floatval($log->ps_total),
+            'ps_total' => $this->toFloat($log->ps_total),
             'operator_name' => $log->operator_name ?: '',
             'last_modified' => $this->formatLastModified($log),
         ]);
@@ -89,12 +85,31 @@ class KwhProductionController extends Controller
             'selectedMonth' => $selectedMonth,
             'summary' => [
                 'totalProduksi' => floatval($engineLogs->sum('produksi')),
-                'totalPsTotal' => floatval($psLogs->sum('ps_total')),
+                'totalPsTotal' => floatval($formattedPsLogs->sum('ps_total')),
                 'engineDays' => $engineLogs->pluck('recorded_date')->unique()->count(),
                 'feederDays' => $formattedFeederLogs->pluck('recorded_date')->unique()->count(),
                 'psDays' => $formattedPsLogs->pluck('recorded_date')->unique()->count(),
             ],
         ]);
+    }
+
+    /**
+     * Unduh data: mengikuti filter bulan halaman, atau rentang maks. 12 bulan.
+     * XLSX = tiga sheet (Engine, Penyulang, PS Total); CSV = satu bagian (`section`).
+     */
+    public function export(ExportRequest $request, ExportWriter $writer)
+    {
+        $section = $request->section();
+        if ($section !== null && ! in_array($section, KwhProductionExport::SECTIONS, true)) {
+            throw ValidationException::withMessages(['section' => 'Bagian data tidak dikenal.']);
+        }
+
+        return $writer->download(
+            new KwhProductionExport($request->monthlyPeriod(12)),
+            $request->fileFormat(),
+            $section,
+            $request->user()?->name,
+        );
     }
 
     public function storeEngine(Request $request)
@@ -129,7 +144,7 @@ class KwhProductionController extends Controller
     }
 
     /**
-     * Tab PENYULANG: hanya stand akhir kWh produksi. Bagian PS pada baris yang sama tidak disentuh.
+     * Tab PENYULANG: stand akhir kWh produksi per penyulang.
      */
     public function storeFeeder(Request $request)
     {
@@ -149,7 +164,10 @@ class KwhProductionController extends Controller
             throw ValidationException::withMessages(['pm800_ex' => 'Isi minimal satu stand akhir kWh produksi.']);
         }
 
-        $this->saveFeederPart($validated, $stands->all(), $request);
+        KwhFeederLog::updateOrCreate(
+            ['recorded_date' => $validated['recorded_date'], 'feeder' => $validated['feeder']],
+            $stands->all() + ['operator_name' => ($validated['operator_name'] ?? null) ?: $request->user()->name]
+        );
 
         $dateFormatted = Carbon::parse($validated['recorded_date'])->format('d/m/Y');
         $feederLabel = KwhFeederLog::FEEDERS[$validated['feeder']];
@@ -158,31 +176,33 @@ class KwhProductionController extends Controller
     }
 
     /**
-     * Tab PS TOTAL: kWh PS + kWh Digital (PS Total dihitung otomatis). Stand akhir tidak disentuh.
+     * Tab PS TOTAL: satu catatan per tanggal. kWh PS, kWh Digital dan PS Total diisi manual
+     * (PS Total tidak dihitung otomatis).
      */
     public function storePsTotal(Request $request)
     {
         $validated = $request->validate([
             'recorded_date' => 'required|date',
-            'feeder' => ['required', Rule::in(array_keys(KwhFeederLog::FEEDERS))],
             'kwh_ps' => 'nullable|numeric|min:0|max:9999999999999.99',
             'kwh_digital' => 'nullable|numeric|min:0|max:9999999999999.99',
+            'ps_total' => 'nullable|numeric|min:0|max:9999999999999.99',
             'operator_name' => 'nullable|string|max:100',
         ]);
 
-        $ps = $validated['kwh_ps'] ?? null;
-        $digital = $validated['kwh_digital'] ?? null;
+        $values = collect(KwhPsLog::VALUE_FIELDS)->mapWithKeys(fn ($field) => [$field => $validated[$field] ?? null]);
 
-        if ($ps === null && $digital === null) {
-            throw ValidationException::withMessages(['kwh_ps' => 'Isi kWh PS atau kWh Digital.']);
+        if ($values->filter(fn ($value) => $value !== null)->isEmpty()) {
+            throw ValidationException::withMessages(['ps_total' => 'Isi minimal satu nilai: kWh PS, kWh Digital, atau PS Total.']);
         }
 
-        $this->saveFeederPart($validated, ['kwh_ps' => $ps ?? 0, 'kwh_digital' => $digital ?? 0], $request);
+        KwhPsLog::updateOrCreate(
+            ['recorded_date' => $validated['recorded_date']],
+            $values->all() + ['operator_name' => ($validated['operator_name'] ?? null) ?: $request->user()->name]
+        );
 
         $dateFormatted = Carbon::parse($validated['recorded_date'])->format('d/m/Y');
-        $feederLabel = KwhFeederLog::FEEDERS[$validated['feeder']];
 
-        return redirect()->back()->with('success', "Data PS Total {$feederLabel} tanggal {$dateFormatted} berhasil disimpan.");
+        return redirect()->back()->with('success', "Data PS Total tanggal {$dateFormatted} berhasil disimpan.");
     }
 
     public function destroyEngine($id)
@@ -198,42 +218,18 @@ class KwhProductionController extends Controller
     {
         $log = KwhFeederLog::findOrFail($id);
         $dateFormatted = Carbon::parse($log->recorded_date)->format('d/m/Y');
-        $this->clearFeederPart($log, array_fill_keys(KwhFeederLog::STAND_FIELDS, null), $log->hasPs());
+        $log->delete();
 
         return redirect()->back()->with('success', "Data kWh Penyulang tanggal {$dateFormatted} telah dihapus.");
     }
 
     public function destroyPsTotal($id)
     {
-        $log = KwhFeederLog::findOrFail($id);
+        $log = KwhPsLog::findOrFail($id);
         $dateFormatted = Carbon::parse($log->recorded_date)->format('d/m/Y');
-        $this->clearFeederPart($log, ['kwh_ps' => null, 'kwh_digital' => null, 'ps_total' => null], $log->hasStand());
+        $log->delete();
 
         return redirect()->back()->with('success', "Data PS Total tanggal {$dateFormatted} telah dihapus.");
-    }
-
-    /**
-     * Simpan satu bagian (stand atau PS) pada baris tanggal + penyulang; bagian lain dibiarkan.
-     */
-    private function saveFeederPart(array $validated, array $values, Request $request): void
-    {
-        KwhFeederLog::updateOrCreate(
-            ['recorded_date' => $validated['recorded_date'], 'feeder' => $validated['feeder']],
-            $values + ['operator_name' => ($validated['operator_name'] ?? null) ?: $request->user()->name]
-        );
-    }
-
-    /**
-     * Kosongkan satu bagian; baris dihapus bila bagian lainnya juga kosong.
-     */
-    private function clearFeederPart(KwhFeederLog $log, array $nulls, bool $otherPartFilled): void
-    {
-        if (!$otherPartFilled) {
-            $log->delete();
-            return;
-        }
-
-        $log->update($nulls);
     }
 
     private function toFloat($value): ?float

@@ -142,7 +142,7 @@ class Phase3BugFixTest extends TestCase
             ->post('/monitoring-gangguan', [
                 'event_date' => '2026-09-24',
                 'event_time' => '10:00',
-                'disturbance_type' => 'Trip Feeder',
+                'disturbance_type' => 'Trip Penyulang',
                 'status' => 'Investigasi',
             ])
             ->assertRedirect()

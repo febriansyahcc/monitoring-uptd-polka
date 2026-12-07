@@ -2,7 +2,11 @@
 
 namespace App\Http\Controllers;
 
+use App\Exports\DisturbanceExport;
+use App\Exports\ExportWriter;
+use App\Http\Requests\ExportRequest;
 use Illuminate\Http\Request;
+use Illuminate\Validation\Rule;
 use App\Models\OperationalDisturbance;
 use Inertia\Inertia;
 use Carbon\Carbon;
@@ -10,11 +14,8 @@ use Carbon\Carbon;
 class DisturbanceMonitoringController extends Controller
 {
     public const DISTURBANCE_TYPES = [
-        'Trip Feeder',
-        'Pohon Tumbang',
-        'Sambaran Petir',
-        'Overload / Beban Lebih',
-        'Kerusakan Komponen',
+        'Trip Penyulang',
+        'Trip Engine',
         'Lain-lain',
     ];
 
@@ -24,22 +25,29 @@ class DisturbanceMonitoringController extends Controller
         'Investigasi',
     ];
 
+    /** Unduh data: mengikuti filter bulan halaman, atau rentang maks. 12 bulan. */
+    public function export(ExportRequest $request, ExportWriter $writer)
+    {
+        return $writer->download(
+            new DisturbanceExport($request->monthlyPeriod(12)),
+            $request->fileFormat(),
+            generatedBy: $request->user()?->name,
+        );
+    }
+
     public function index(Request $request)
     {
         $selectedMonth = $request->input('month', Carbon::now()->format('Y-m'));
 
         try {
-            $parsedDate = Carbon::createFromFormat('Y-m', $selectedMonth);
+            // '!' = hari diset ke 1; tanpa itu, dibuka tgl 29–31 bulan Februari meluap ke Maret.
+            $parsedDate = Carbon::createFromFormat('!Y-m', $selectedMonth);
         } catch (\Exception $e) {
             $parsedDate = Carbon::now();
             $selectedMonth = $parsedDate->format('Y-m');
         }
 
-        $records = OperationalDisturbance::whereYear('event_date', $parsedDate->year)
-            ->whereMonth('event_date', $parsedDate->month)
-            ->orderBy('event_date', 'desc')
-            ->orderBy('event_time', 'desc')
-            ->get();
+        $records = OperationalDisturbance::inPeriod($parsedDate->copy()->startOfMonth(), $parsedDate->copy()->endOfMonth())->get();
 
         $formattedRecords = $records->map(function ($record) {
             $time = $record->last_modified_time ?: '-';
@@ -91,7 +99,7 @@ class DisturbanceMonitoringController extends Controller
             'id' => 'nullable|integer|exists:operational_disturbances,id',
             'event_date' => 'required|date',
             'event_time' => 'required|string|max:10',
-            'disturbance_type' => 'required|string|max:100',
+            'disturbance_type' => ['required', Rule::in(self::DISTURBANCE_TYPES)],
             'status' => 'required|string|in:Dalam Penanganan,Selesai,Investigasi',
             'description' => 'nullable|string|max:1000',
             'operator_name' => 'nullable|string|max:100',

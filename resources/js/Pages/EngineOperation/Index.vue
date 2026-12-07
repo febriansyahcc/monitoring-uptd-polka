@@ -13,7 +13,26 @@
       />
       <Segmented :modelValue="engineType" @update:modelValue="changeEngineType" :options="engineTypes" label="Jenis engine" />
       <Segmented v-model="activeTab" :options="tabs" label="Jenis logsheet" tabs class="sm:ml-auto" />
+      <ExportMenu
+        class="ml-auto sm:ml-0"
+        url="/monitoring-operasi-engine"
+        granularity="day"
+        :params="{ date: selectedDate }"
+        :max-span="31"
+        :sections="exportSections"
+      />
     </div>
+
+    <TrendChart
+      :key="`${engineType}-${activeTab}`"
+      :title="trend.title"
+      description="Pembacaan per jam pada tanggal terpilih; pilih parameter untuk melihat garisnya"
+      :rows="trend.rows"
+      x-key="recorded_time"
+      :x-label="hourLabel"
+      :groups="trend.groups"
+      empty-text="Belum ada data pada tanggal ini."
+    />
 
     <template v-if="engineType === 'cat'">
       <GroupedLogTable
@@ -61,12 +80,14 @@
 </template>
 
 <script setup>
-import { ref } from 'vue';
+import { ref, computed } from 'vue';
 import { Head, router, usePage } from '@inertiajs/vue3';
 import { queryParam } from '@/utils/url';
 import GroupedLogTable from '@/Components/EngineOperation/GroupedLogTable.vue';
 import EngineAreaTable from '@/Components/EngineOperation/EngineAreaTable.vue';
 import Segmented from '@/Components/Shared/Segmented.vue';
+import ExportMenu from '@/Components/Shared/ExportMenu.vue';
+import TrendChart from '@/Components/Shared/TrendChart.vue';
 
 const props = defineProps({
   selectedDate: String,
@@ -93,6 +114,71 @@ const tabs = [
   { key: 'control_panel', label: 'Control panel' },
   { key: 'engine_area', label: 'Engine area' },
 ];
+
+// Bagian unduhan = jenis engine × logsheet; yang sedang tampil didahulukan
+const exportSections = computed(() => {
+  const all = ['cat', 'abc'].flatMap((engine) =>
+    tabs.map((tab) => ({
+      key: `${engine}_${tab.key}`,
+      label: `${engine === 'cat' ? 'CAT #4' : 'ABC #6'} – ${tab.label}`,
+    }))
+  );
+  const current = `${props.engineType}_${activeTab.value}`;
+  return [...all.filter((s) => s.key === current), ...all.filter((s) => s.key !== current)];
+});
+
+// Grafik tren per jam (REVISI 2): satu set garis per grup kolom logsheet
+const hourLabel = (time) => String(time).slice(0, 5);
+
+const toSeries = (fields) => fields.map((field) => ({ key: field.key, label: field.label }));
+
+const trend = computed(() => {
+  const engineLabel = props.engineType === 'cat' ? 'CAT #4' : 'ABC #6';
+  const tabLabel = activeTab.value === 'control_panel' ? 'Control Panel' : 'Engine Area';
+  const title = `Tren ${tabLabel} ${engineLabel}`;
+
+  if (props.engineType === 'abc') {
+    const isPanel = activeTab.value === 'control_panel';
+    const groups = (isPanel ? props.abcControlPanelGroups : props.abcEngineAreaGroups) ?? [];
+    return {
+      title,
+      rows: (isPanel ? props.abcControlPanelLogs : props.abcEngineAreaLogs) ?? [],
+      groups: groups.map((group) => ({ key: group.key, section: group.section, label: group.label, unit: group.unit, series: toSeries(group.fields) })),
+    };
+  }
+
+  if (activeTab.value === 'control_panel') {
+    return {
+      title,
+      rows: props.controlPanelLogs ?? [],
+      groups: (props.controlPanelGroups ?? []).map((group, index) => ({
+        key: `cp${index}`,
+        label: group.label,
+        unit: group.unit,
+        series: toSeries(group.fields),
+      })),
+    };
+  }
+
+  return {
+    title,
+    rows: props.engineAreaLogs ?? [],
+    groups: [
+      ...(props.engineAreaFixedFields ?? []).map((field) => ({
+        key: field.key,
+        label: field.label,
+        unit: field.unit,
+        series: [{ key: field.key, label: field.label }],
+      })),
+      ...(props.engineAreaChoiceGroups ?? []).map((group) => ({
+        key: group.key,
+        label: group.label,
+        unit: group.unit,
+        series: toSeries(group.options),
+      })),
+    ],
+  };
+});
 
 const dateFilter = ref(props.selectedDate);
 

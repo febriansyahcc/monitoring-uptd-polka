@@ -34,7 +34,11 @@ Buka `deploy\fresh-install-2026-11-02.sql`, ganti `__GANTI_HASH_BCRYPT__` dengan
 ## B. Di cPanel
 
 1. **Cek versi PHP** domain: MultiPHP Manager → pltdpoka.my.id → PHP **8.2 atau lebih baru**.
-   Ekstensi yang perlu aktif: pdo_mysql, mbstring, openssl, tokenizer, xml, ctype, fileinfo.
+   Ekstensi yang perlu aktif: pdo_mysql, mbstring, openssl, tokenizer, xml, ctype, fileinfo,
+   serta **zip, dom, xmlreader, libxml, filter** (untuk fitur Unduh Excel/CSV — library openspout).
+   Bila salah satu tidak aktif, seluruh aplikasi menampilkan error 500 berisi
+   *"Your Composer dependencies require the following PHP extensions…"* — aktifkan lewat
+   MultiPHP / Select PHP Version → Extensions.
 2. **Database**: MySQL® Databases → buat database + user → beri **ALL PRIVILEGES**. Catat nama lengkapnya (berawalan akun).
 3. **Upload kode**
    - File Manager → `~/pltdpoka` → Upload `pltdpoka-app.zip` → klik kanan → Extract → hapus zip-nya.
@@ -53,7 +57,7 @@ PHP < 8.2, atau permission `storage` belum 775.
 ## C. Database — jawaban singkat
 
 **Tidak perlu berurutan untuk database baru.** Domain baru berarti database kosong, jadi cukup impor
-**satu file** `fresh-install-2026-11-02.sql` (skema final + data awal + catatan 21 migration).
+**satu file** `fresh-install-2026-11-02.sql` (skema final + data awal + catatan 23 migration, termasuk REVISI 2).
 
 File `staging-*.sql` adalah *tambalan* untuk database staging yang sudah ada isinya. Jangan dijalankan di database
 baru (butuh tabel `users`/`feeders`/`migrations` yang belum ada, akan error).
@@ -70,14 +74,24 @@ jalankan yang belum pernah, sesuai tanggal, satu kali:
 | 5 | `staging-engine-area-2026-10-28.sql` | **Sekali saja** (ulang = Duplicate column) |
 | 6 | `staging-rename-kwh-produksi-2026-10-29.sql` | **Sekali saja** (ulang = error kolom lama hilang) |
 | 7 | `staging-abc-engine-2026-10-31.sql` | Tabel ABC. Aman diulang |
+| 8 | `staging-revisi2-2026-12-07.sql` | REVISI 2: jenis gangguan + PS Total per tanggal. **Sekali saja**, backup dulu (kolom PS lama dihapus) |
 
-Urutan ini penting khususnya untuk 5 dan 6 (butuh #1 lebih dulu). Tiap file mencatat dirinya di tabel `migrations`.
+Urutan ini penting khususnya untuk 5, 6, dan 8 (butuh #1 lebih dulu). Tiap file mencatat dirinya di tabel `migrations`.
 
 ### Rilis berikutnya (setelah live)
 
+**Rilis fitur Unduh Data (Excel/CSV):** tidak ada migration/SQL baru. Karena ada library baru
+(`openspout/openspout` di `composer.lock`), bangun ulang paket dengan `build-package.ps1` lalu unggah ulang
+**kedua** zip (`vendor/` dan aset `public/build` berubah). Pastikan ekstensi di langkah B.1 aktif dan folder
+`storage` tetap 775 — file sementara Excel ditulis ke `storage/framework/cache/export`.
+
+**Rilis REVISI 2 (PS Total manual, grafik tren, jenis gangguan baru):** ada 2 migration baru. Backup database,
+impor `staging-revisi2-2026-12-07.sql` sekali (atau `php artisan migrate --force`), lalu unggah ulang paket
+(`public/build` berubah). PS lama per penyulang dijumlahkan per tanggal ke tabel `kwh_ps_logs`.
+
 Tiap kali ada migration baru, buat file SQL tambalan serupa (atau jalankan `php artisan migrate --force`
 bila hosting punya Terminal/SSH). **Selalu backup dulu** (phpMyAdmin → Export). Karena `migrations` sudah terisi
-21 baris, `php artisan migrate` tidak akan mengulang yang lama.
+semua migration lama, `php artisan migrate` tidak akan mengulang yang lama.
 
 ### Bila hosting punya Terminal/SSH (opsi lebih rapi)
 

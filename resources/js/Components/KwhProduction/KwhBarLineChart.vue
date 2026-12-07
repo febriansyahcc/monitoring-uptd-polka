@@ -5,13 +5,14 @@
     :empty="dates.length === 0"
     empty-text="Belum ada data produksi untuk bulan ini."
   >
-    <apexchart type="line" height="100%" width="100%" :options="chartOptions" :series="chartSeries" />
+    <ApexChart type="line" :options="chartOptions" :series="chartSeries" />
   </ChartCard>
 </template>
 
 <script setup>
 import { ref, computed, inject } from 'vue';
 import ChartCard from '@/Components/Shared/ChartCard.vue';
+import ApexChart from '@/Components/Shared/ApexChart.vue';
 import { baseChartOptions, chartTokens, seriesColors } from '@/utils/chartTheme';
 
 const props = defineProps({

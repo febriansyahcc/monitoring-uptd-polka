@@ -12,6 +12,7 @@ use App\Models\Feeder;
 use App\Models\FuelStock;
 use App\Models\KwhEngineLog;
 use App\Models\KwhFeederLog;
+use App\Models\KwhPsLog;
 use App\Models\OperationalDisturbance;
 use Carbon\Carbon;
 use Illuminate\Database\Seeder;
@@ -112,11 +113,18 @@ class ManualDemoSeeder extends Seeder
                     'feeder' => $feeder,
                     'pm800_ex' => $feederStand[$feeder],
                     'edmi_mk10_ex' => $feederStand[$feeder] - $this->rand(20, 200, 0),
-                    'kwh_ps' => $this->rand(250, 420, 0),
-                    'kwh_digital' => $this->rand(80, 160, 0),
                     'operator_name' => self::OPERATOR,
                 ]);
             }
+            $kwhPs = $this->rand(1_800, 2_900, 0);
+            $kwhDigital = $this->rand(600, 1_100, 0);
+            KwhPsLog::create([
+                'recorded_date' => $date,
+                'kwh_ps' => $kwhPs,
+                'kwh_digital' => $kwhDigital,
+                'ps_total' => $kwhPs + $kwhDigital,
+                'operator_name' => self::OPERATOR,
+            ]);
         }
     }
 
@@ -194,12 +202,12 @@ class ManualDemoSeeder extends Seeder
     private function seedDisturbances(Carbon $today): void
     {
         $items = [
-            [9, '14:20', 'Pohon Tumbang', 'Selesai', 'Pohon tumbang menimpa jaringan penyulang Hitu di km 4. Pemangkasan dan normalisasi oleh tim yantek.'],
-            [7, '19:05', 'Trip Feeder', 'Selesai', 'Penyulang Wayame 2 trip OCR saat beban puncak. Dimasukkan kembali setelah pengecekan.'],
-            [5, '02:40', 'Sambaran Petir', 'Selesai', 'Sambaran petir di sekitar gardu Waiheru, arrester diganti.'],
-            [3, '10:15', 'Kerusakan Komponen', 'Investigasi', 'Temperatur bearing DE CAT #4 naik di atas normal, sedang diselidiki tim pemeliharaan.'],
-            [1, '20:30', 'Overload / Beban Lebih', 'Dalam Penanganan', 'Beban penyulang Galala 1 mendekati batas, dilakukan manuver beban ke Galala 2.'],
-            [0, '07:50', 'Trip Feeder', 'Dalam Penanganan', 'Penyulang Lateri 2 trip GFR, petugas menuju lokasi.'],
+            [9, '14:20', 'Lain-lain', 'Selesai', 'Pohon tumbang menimpa jaringan penyulang Hitu di km 4. Pemangkasan dan normalisasi oleh tim yantek.'],
+            [7, '19:05', 'Trip Penyulang', 'Selesai', 'Penyulang Wayame 2 trip OCR saat beban puncak. Dimasukkan kembali setelah pengecekan.'],
+            [5, '02:40', 'Lain-lain', 'Selesai', 'Sambaran petir di sekitar gardu Waiheru, arrester diganti.'],
+            [3, '10:15', 'Trip Engine', 'Investigasi', 'CAT #4 trip karena temperatur bearing DE naik di atas normal, sedang diselidiki tim pemeliharaan.'],
+            [1, '20:30', 'Lain-lain', 'Dalam Penanganan', 'Beban penyulang Galala 1 mendekati batas, dilakukan manuver beban ke Galala 2.'],
+            [0, '07:50', 'Trip Penyulang', 'Dalam Penanganan', 'Penyulang Lateri 2 trip GFR, petugas menuju lokasi.'],
         ];
         foreach ($items as [$daysAgo, $time, $type, $status, $desc]) {
             $date = $today->copy()->subDays($daysAgo);
@@ -220,18 +228,30 @@ class ManualDemoSeeder extends Seeder
     /** Stok BBM harian bulan ini; hari ini berakhir di status waspada (± 8 hari) agar peringatan tampil. */
     private function seedFuel(Carbon $today): void
     {
-        $tank = 180_000;
+        $deathStock = 30_000;
+        $estimate = 10_500;
+
+        // Pemakaian & unloading per hari ditentukan dulu, lalu stok awal dihitung mundur dari
+        // target hari ini (netto ≈ 8 × estimasi → HOP ± 8 hari, waspada) — berlaku di tanggal
+        // berapa pun screenshot diambil, tidak lagi negatif menjelang akhir bulan.
+        $days = [];
         for ($d = $today->copy()->startOfMonth(); $d->lte($today); $d->addDay()) {
-            $use = $this->rand(9_800, 11_200, 0);
-            $unloading = $d->day === 3 ? 40_000 : 0;
+            $days[] = [$d->copy(), $this->rand(9_800, 11_200, 0), $d->day === 3 ? 40_000 : 0];
+        }
+        $unloadingBeforeToday = array_sum(array_map(fn ($day) => $day[0]->lt($today->copy()->startOfDay()) ? $day[2] : 0, $days));
+        $todayUnloading = end($days)[2];
+        $targetMainTank = 8 * $estimate + $deathStock - $todayUnloading;
+        $tank = $targetMainTank + array_sum(array_column($days, 1)) - $unloadingBeforeToday;
+
+        foreach ($days as [$d, $use, $unloading]) {
             $tank = $tank - $use;
             FuelStock::create([
                 'recorded_date' => $d->toDateString(),
                 'daily_consumption' => $use,
                 'main_tank' => $tank,
-                'death_stock' => 30_000,
+                'death_stock' => $deathStock,
                 'unloading' => $unloading,
-                'estimated_daily_consumption' => 10_500,
+                'estimated_daily_consumption' => $estimate,
                 'operator_name' => self::OPERATOR,
             ]);
             $tank += $unloading;

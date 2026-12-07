@@ -2,6 +2,9 @@
 
 namespace App\Http\Controllers;
 
+use App\Exports\ExportWriter;
+use App\Exports\FuelStockExport;
+use App\Http\Requests\ExportRequest;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
 use App\Models\FuelStock;
@@ -16,16 +19,14 @@ class FuelStockController extends Controller
         $selectedMonth = $request->input('month', Carbon::now()->format('Y-m'));
 
         try {
-            $parsedDate = Carbon::createFromFormat('Y-m', $selectedMonth);
+            // '!' = hari diset ke 1; tanpa itu, dibuka tgl 29–31 bulan Februari meluap ke Maret.
+            $parsedDate = Carbon::createFromFormat('!Y-m', $selectedMonth);
         } catch (\Exception $e) {
             $parsedDate = Carbon::now();
             $selectedMonth = $parsedDate->format('Y-m');
         }
 
-        $logs = FuelStock::whereYear('recorded_date', $parsedDate->year)
-            ->whereMonth('recorded_date', $parsedDate->month)
-            ->orderBy('recorded_date', 'asc')
-            ->get();
+        $logs = FuelStock::inPeriod($parsedDate->copy()->startOfMonth(), $parsedDate->copy()->endOfMonth())->get();
 
         $formattedLogs = $logs->map(function ($log) {
             $time = $log->last_modified_time ?: '-';
@@ -68,6 +69,16 @@ class FuelStockController extends Controller
                 'count' => $logs->count(),
             ]
         ]);
+    }
+
+    /** Unduh data: mengikuti filter bulan halaman, atau rentang maks. 12 bulan. */
+    public function export(ExportRequest $request, ExportWriter $writer)
+    {
+        return $writer->download(
+            new FuelStockExport($request->monthlyPeriod(12)),
+            $request->fileFormat(),
+            generatedBy: $request->user()?->name,
+        );
     }
 
     public function storeOrUpdate(Request $request)

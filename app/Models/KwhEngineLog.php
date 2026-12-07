@@ -6,6 +6,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Collection;
 use Carbon\Carbon;
+use Carbon\CarbonInterface;
 
 class KwhEngineLog extends Model
 {
@@ -47,7 +48,7 @@ class KwhEngineLog extends Model
      * Logs within the range, each with `produksi` = stand akhir minus the
      * engine's previous stand akhir (null when there is no earlier reading).
      */
-    public static function withProduction(Carbon $from, Carbon $to): Collection
+    public static function withProduction(CarbonInterface $from, CarbonInterface $to): Collection
     {
         $logs = static::whereBetween('recorded_date', [$from->toDateString(), $to->toDateString()])
             ->orderBy('recorded_date', 'asc')

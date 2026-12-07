@@ -7,12 +7,13 @@
     empty-text="Tidak ada gangguan bulan ini."
     :height-class="heightClass"
   >
-    <apexchart type="bar" height="100%" width="100%" :options="options" :series="series" />
+    <ApexChart type="bar" :options="options" :series="series" />
   </ChartCard>
 </template>
 
 <script setup>
 import { ref, computed, inject } from 'vue';
+import ApexChart from '@/Components/Shared/ApexChart.vue';
 import ChartCard from '@/Components/Shared/ChartCard.vue';
 import { baseChartOptions, chartTokens } from '@/utils/chartTheme';
 

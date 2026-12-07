@@ -13,6 +13,7 @@ Pencatatan gangguan operasional dan status penanganannya. <span class="manual-ba
 - **Ringkasan**: total gangguan, jumlah dalam penanganan, investigasi, dan selesai.
 - **Grafik**: sebaran jenis gangguan dan perbandingan status penanganan.
 - **Tabel**: tanggal, jam, jenis gangguan, keterangan, dan status penanganan.
+- **Unduh**: simpan data gangguan bulan yang tampil, atau rentang hingga 12 bulan, ke Excel atau CSV. Lihat bab **Mengunduh Data**.
 
 <figure class="manual-figure">
 
@@ -25,7 +26,7 @@ Pencatatan gangguan operasional dan status penanganannya. <span class="manual-ba
 
 1. Tekan **Catat Gangguan Baru**.
 2. Isi **tanggal** dan **jam** kejadian.
-3. Pilih **Jenis Gangguan**: Trip Feeder, Pohon Tumbang, Sambaran Petir, Overload / Beban Lebih, Kerusakan Komponen, atau Lain-lain.
+3. Pilih **Jenis Gangguan**: Trip Penyulang, Trip Engine, atau Lain-lain. Pilih **Lain-lain** untuk gangguan selain trip, lalu jelaskan di Keterangan.
 4. Tulis **Keterangan** singkat (lokasi, penyebab, tindakan).
 5. Pilih **Status Penanganan**, lalu tekan simpan.
 

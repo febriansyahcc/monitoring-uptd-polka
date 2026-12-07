@@ -1,5 +1,5 @@
 -- ============================================================================
--- PLN Monitor ULPLTD Poka — INSTALASI BARU (database kosong) per 2026-11-02
+-- PLN Monitor ULPLTD Poka — INSTALASI BARU (database kosong) per 2026-12-07 (REVISI 2)
 -- Setara dengan: php artisan migrate --force  +  db:seed (FeederSeeder) + izin + 1 akun admin
 --
 -- Hasil akhir identik dengan database staging yang sudah dijalankan semua file
@@ -255,6 +255,19 @@ CREATE TABLE `kwh_feeder_logs` (
   `pm800_im` decimal(15,2) DEFAULT NULL,
   `edmi_mk10_ex` decimal(15,2) DEFAULT NULL,
   `edmi_mk10_im` decimal(15,2) DEFAULT NULL,
+  `operator_name` varchar(255) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+  `last_modified_time` varchar(10) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+  `last_modified_date` date DEFAULT NULL,
+  `created_at` timestamp NULL DEFAULT NULL,
+  `updated_at` timestamp NULL DEFAULT NULL,
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `kwh_feeder_logs_recorded_date_feeder_unique` (`recorded_date`,`feeder`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- REVISI 2: PS Total satu catatan per tanggal (tanpa penyulang), semua nilai diisi manual
+CREATE TABLE `kwh_ps_logs` (
+  `id` bigint unsigned NOT NULL AUTO_INCREMENT,
+  `recorded_date` date NOT NULL,
   `kwh_ps` decimal(15,2) DEFAULT NULL,
   `kwh_digital` decimal(15,2) DEFAULT NULL,
   `ps_total` decimal(15,2) DEFAULT NULL,
@@ -264,7 +277,7 @@ CREATE TABLE `kwh_feeder_logs` (
   `created_at` timestamp NULL DEFAULT NULL,
   `updated_at` timestamp NULL DEFAULT NULL,
   PRIMARY KEY (`id`),
-  UNIQUE KEY `kwh_feeder_logs_recorded_date_feeder_unique` (`recorded_date`,`feeder`)
+  UNIQUE KEY `kwh_ps_logs_recorded_date_unique` (`recorded_date`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 CREATE TABLE `engine_control_panel_logs` (
@@ -525,6 +538,8 @@ INSERT INTO `migrations` (`migration`, `batch`) VALUES
   ('2026_10_28_000003_add_speed_engine_to_engine_area_logs', 1),
   ('2026_10_29_000001_rename_kwh_produksi_columns_on_control_panel_logs', 1),
   ('2026_10_31_000001_create_abc_control_panel_logs_table', 1),
-  ('2026_10_31_000002_create_abc_engine_area_logs_table', 1);
+  ('2026_10_31_000002_create_abc_engine_area_logs_table', 1),
+  ('2026_12_07_000001_simplify_disturbance_types', 1),
+  ('2026_12_07_000002_move_ps_total_to_kwh_ps_logs', 1);
 
--- Cek hasil: SHOW TABLES;  (harus 22 tabel)   SELECT COUNT(*) FROM migrations;  (21 baris)
+-- Cek hasil: SHOW TABLES;  (harus 23 tabel)   SELECT COUNT(*) FROM migrations;  (23 baris)
