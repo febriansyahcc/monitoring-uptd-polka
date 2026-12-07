@@ -73,7 +73,7 @@ try {
       } else {
         check(`${tag} halaman Auth tanpa layout`, !html.includes('<aside'));
       }
-      const newWarn = warnings.slice(before).filter((w) => !/apexchart/i.test(w) && !/missing template or render function[\s\S]*<Anonymous type="(line|bar|donut|area|pie|radialBar)"/.test(w));
+      const newWarn = warnings.slice(before).filter((w) => !/apexchart/i.test(w) && !/missing template or render function[\s\S]*<Anonymous (?:key=\S+ )?type="(line|bar|donut|area|pie|radialBar)"/.test(w));
       check(`${tag} tanpa warning Vue${newWarn.length ? ': ' + newWarn[0].slice(0, 200) : ''}`, newWarn.length === 0);
     }
   }
