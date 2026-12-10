@@ -53,13 +53,17 @@
       :value="kpi.current.has_data ? formatQty(kpi.current.total_load) : null"
       unit="A"
       :hint="kpi.current.has_data ? `Update terakhir ${kpi.current.latest_interval}` : emptyHint"
+      :subhint="!kpi.current.has_data && latestCurrentDate && latestCurrentDate !== selectedDate ? `Data terakhir ${formatDate(latestCurrentDate)}` : null"
+      info="Total arus semua penyulang aktif pada interval terakhir yang diinput di tanggal ini (menu Arus)."
       :href="can('monitoring_arus.view') ? currentHref : null"
     />
     <KpiStat
       :label="isToday ? 'kWh produksi hari ini' : 'kWh produksi'"
       :value="kpi.kwh.has_data ? formatQty(kpi.kwh.today_total, 0) : null"
       unit="kWh"
-      :hint="kpi.kwh.has_data ? `${monthPrefix} ${formatQty(kpi.kwh.month_total, 0)} kWh` : emptyHint"
+      :hint="kwhCard.hint"
+      :subhint="kwhCard.subhint"
+      info="Produksi tiap engine = stand “Akhir” hari ini dikurangi stand “Akhir” pencatatan sebelumnya (menu kWh Produksi, tab Engine). Pengisian pertama menjadi titik awal, produksi muncul mulai pencatatan berikutnya."
       :href="can('monitoring_kwh.view') ? kwhHref : null"
     />
     <KpiStat
@@ -68,6 +72,7 @@
       :status="openDisturbances > 0 ? 'warning' : null"
       :status-label="openDisturbances > 0 ? `${openDisturbances} belum selesai` : null"
       :hint="disturbanceHint"
+      info="Jumlah gangguan yang tercatat pada bulan ini (menu Gangguan). Belum selesai = status Dalam Penanganan atau Investigasi."
       :href="can('monitoring_gangguan.view') ? disturbanceHref : null"
     />
     <KpiStat
@@ -77,6 +82,8 @@
       :status="kpi.fuel.status"
       :status-label="kpi.fuel.status === 'empty' ? 'Belum ada data' : null"
       :hint="kpi.fuel.status === 'empty' ? null : `Netto ${formatQty(kpi.fuel.netto_stock, 0)} L`"
+      :subhint="kpi.fuel.status === 'empty' ? null : `Data per ${kpi.fuel.last_date}`"
+      info="Stok netto dibagi pemakaian harian, dari catatan Stok BBM terakhir (menu Stok BBM)."
       :href="can('monitoring_bbm.view') ? '/monitoring-bbm' : null"
     />
   </section>
@@ -201,10 +208,38 @@ const emptyHint = computed(() => (props.isToday ? 'Belum diinput hari ini' : `Be
 const monthPrefix = computed(() => (props.isToday ? 'Bulan ini' : props.selectedMonthLabel));
 const selectedMonth = computed(() => props.selectedDate.slice(0, 7));
 const currentHref = computed(() => (props.isToday ? '/monitoring-arus' : `/monitoring-arus?date=${props.selectedDate}`));
-const kwhHref = computed(() => (props.isToday ? '/monitoring-kwh' : `/monitoring-kwh?month=${selectedMonth.value}`));
+const kwhHref = computed(() => (props.isToday ? '/monitoring-kwh?tab=engine' : `/monitoring-kwh?month=${selectedMonth.value}&tab=engine`));
 const disturbanceHref = computed(() => (props.isToday ? '/monitoring-gangguan' : `/monitoring-gangguan?month=${selectedMonth.value}`));
 
 const fuelDays = computed(() => formatDays(props.kpi.fuel.days_of_supply));
+
+// Kartu kWh: bedakan belum input, stand awal (belum ada pembanding), Akhir kosong, sebagian, dan lengkap
+const kwhCard = computed(() => {
+  const { has_data, month_total, engines, last_production } = props.kpi.kwh;
+  const { total, counted, baseline, no_akhir } = engines;
+  const notes = [];
+  if (baseline > 0) notes.push(`${baseline} engine stand awal, produksi muncul setelah pencatatan berikutnya`);
+  if (no_akhir > 0) notes.push(`${no_akhir} engine belum isi stand Akhir`);
+
+  if (has_data) {
+    return {
+      hint: `${counted}/${total} engine · ${monthPrefix.value} ${formatQty(month_total, 0)} kWh`,
+      subhint: notes.join(' · ') || null,
+    };
+  }
+  if (baseline > 0 || no_akhir > 0) {
+    return {
+      hint: baseline > 0 ? `Stand awal tercatat (${baseline}/${total} engine)` : `Stand Akhir belum diisi (${no_akhir}/${total} engine)`,
+      subhint: baseline > 0
+        ? ['Produksi muncul setelah pencatatan berikutnya', no_akhir > 0 ? `${no_akhir} engine belum isi stand Akhir` : null].filter(Boolean).join(' · ')
+        : 'Produksi dihitung dari kolom Akhir',
+    };
+  }
+  return {
+    hint: emptyHint.value,
+    subhint: last_production ? `Produksi terakhir ${formatDate(last_production.date)}: ${formatQty(last_production.total, 0)} kWh` : null,
+  };
+});
 
 const fuelAlert = computed(() => {
   const { status, netto_stock } = props.kpi.fuel;
