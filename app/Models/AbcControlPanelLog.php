@@ -9,7 +9,7 @@ class AbcControlPanelLog extends AbcLogRecord
     {
         return [
             ['label' => 'Temperature Stator', 'unit' => '°C', 'fields' => ['stator_r' => 'R', 'stator_s' => 'S', 'stator_t' => 'T']],
-            ['label' => 'CD Bearing', 'unit' => '°C', 'fields' => ['cd_bearing' => 'CD Bearing']],
+            ['label' => 'CD Bearing', 'unit' => '°C', 'fields' => ['cd_bearing_1' => '1', 'cd_bearing_2' => '2']],
             ['label' => 'Ampere', 'unit' => 'A', 'fields' => ['amp_r' => 'R', 'amp_s' => 'S', 'amp_t' => 'T']],
             ['label' => 'Voltage', 'unit' => 'V', 'fields' => ['volt_r' => 'R', 'volt_s' => 'S', 'volt_t' => 'T']],
             ['label' => 'KW', 'unit' => 'kW', 'fields' => ['kw' => 'KW']],
