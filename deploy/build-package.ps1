@@ -45,14 +45,18 @@ php artisan package:discover --ansi
 Pop-Location
 
 Write-Host '==> 4/5 Siapkan folder public'
-robocopy (Join-Path $root 'public') $pub /E /NFL /NDL /NJH /NJS /NP /XF build.zip hot | Out-Null
+robocopy (Join-Path $root 'public') $pub /E /NFL /NDL /NJH /NJS /NP /XF *.zip hot | Out-Null
 $index = Join-Path $pub 'index.php'
 $code = Get-Content $index -Raw
 # public_html/<docroot>/index.php -> ../../<app>  = ~/<app>
 $code = $code.Replace("__DIR__.'/../storage", "__DIR__.'/../../$AppDirName/storage")
 $code = $code.Replace("__DIR__.'/../vendor", "__DIR__.'/../../$AppDirName/vendor")
 $code = $code.Replace("__DIR__.'/../bootstrap", "__DIR__.'/../../$AppDirName/bootstrap")
-Set-Content $index $code -NoNewline -Encoding utf8
+# Folder public ada di document root, bukan di <app>/public; tanpa ini Vite mencari build/manifest.json di tempat yang salah
+$code = $code.Replace("`$app = require_once __DIR__.'/../../$AppDirName/bootstrap/app.php';", "`$app = require_once __DIR__.'/../../$AppDirName/bootstrap/app.php';`r`n`$app->usePublicPath(__DIR__);")
+# Tulis UTF-8 TANPA BOM: Set-Content -Encoding utf8 di PowerShell 5.1 selalu menambah BOM (EF BB BF),
+# yang ikut terkirim di depan setiap respons sehingga file unduhan .xlsx rusak dan header() gagal
+[IO.File]::WriteAllText($index, $code, (New-Object Text.UTF8Encoding $false))
 
 Write-Host '==> 5/5 Zip'
 # tar (bsdtar bawaan Windows 10+) memakai "/" sebagai pemisah folder; Compress-Archive PS 5.1 memakai "\"

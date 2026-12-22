@@ -349,6 +349,10 @@ CREATE TABLE `engine_area_logs` (
   `cyl_head_no10` decimal(8,2) DEFAULT NULL,
   `cyl_head_no11` decimal(8,2) DEFAULT NULL,
   `cyl_head_no12` decimal(8,2) DEFAULT NULL,
+  `cyl_head_no13` decimal(8,2) DEFAULT NULL,
+  `cyl_head_no14` decimal(8,2) DEFAULT NULL,
+  `cyl_head_no15` decimal(8,2) DEFAULT NULL,
+  `cyl_head_no16` decimal(8,2) DEFAULT NULL,
   `jacket_water_in` decimal(8,2) DEFAULT NULL,
   `jacket_water_out` decimal(8,2) DEFAULT NULL,
   `acoc_water_in` decimal(8,2) DEFAULT NULL,
@@ -371,7 +375,8 @@ CREATE TABLE `abc_control_panel_logs` (
   `stator_r` decimal(12,2) DEFAULT NULL,
   `stator_s` decimal(12,2) DEFAULT NULL,
   `stator_t` decimal(12,2) DEFAULT NULL,
-  `cd_bearing` decimal(12,2) DEFAULT NULL,
+  `cd_bearing_1` decimal(12,2) DEFAULT NULL,
+  `cd_bearing_2` decimal(12,2) DEFAULT NULL,
   `amp_r` decimal(12,2) DEFAULT NULL,
   `amp_s` decimal(12,2) DEFAULT NULL,
   `amp_t` decimal(12,2) DEFAULT NULL,
@@ -399,8 +404,12 @@ CREATE TABLE `abc_engine_area_logs` (
   `recorded_date` date NOT NULL,
   `recorded_time` varchar(5) COLLATE utf8mb4_unicode_ci NOT NULL,
   `oil_cooler_oil_temp_in` decimal(12,2) DEFAULT NULL,
+  `oil_cooler_oil_temp_out` decimal(12,2) DEFAULT NULL,
+  `oil_cooler_oil_tekanan_in` decimal(12,2) DEFAULT NULL,
   `oil_cooler_oil_tekanan_out` decimal(12,2) DEFAULT NULL,
   `oil_cooler_water_temp_in` decimal(12,2) DEFAULT NULL,
+  `oil_cooler_water_temp_out` decimal(12,2) DEFAULT NULL,
+  `oil_cooler_water_tekanan_in` decimal(12,2) DEFAULT NULL,
   `oil_cooler_water_tekanan_out` decimal(12,2) DEFAULT NULL,
   `fuel_rack_1_a` decimal(12,2) DEFAULT NULL,
   `fuel_rack_1_b` decimal(12,2) DEFAULT NULL,
@@ -540,6 +549,8 @@ INSERT INTO `migrations` (`migration`, `batch`) VALUES
   ('2026_10_31_000001_create_abc_control_panel_logs_table', 1),
   ('2026_10_31_000002_create_abc_engine_area_logs_table', 1),
   ('2026_12_07_000001_simplify_disturbance_types', 1),
-  ('2026_12_07_000002_move_ps_total_to_kwh_ps_logs', 1);
+  ('2026_12_07_000002_move_ps_total_to_kwh_ps_logs', 1),
+  ('2026_12_10_000001_add_cyl_head_13_16_to_engine_area_logs', 1),
+  ('2026_12_10_000002_revise_abc_cd_bearing_and_oil_cooler', 1);
 
--- Cek hasil: SHOW TABLES;  (harus 23 tabel)   SELECT COUNT(*) FROM migrations;  (23 baris)
+-- Cek hasil: SHOW TABLES;  (harus 23 tabel)   SELECT COUNT(*) FROM migrations;  (25 baris)

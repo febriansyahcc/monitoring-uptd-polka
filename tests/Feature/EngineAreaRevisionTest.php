@@ -10,7 +10,7 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
 /**
- * Revisi Engine Area: kolom Speed Engine dan 6 pilihan Pressure baru.
+ * Revisi Engine Area: kolom Speed Engine, pilihan Pressure, dan Cylinder Head No 1 - 16 (REVISI 3).
  */
 class EngineAreaRevisionTest extends TestCase
 {
@@ -32,10 +32,13 @@ class EngineAreaRevisionTest extends TestCase
                 ->where('engineAreaFixedFields.0.key', 'speed_engine')
                 ->where('engineAreaFixedFields.1.key', 'turbo_speed_r')
                 ->where('engineAreaChoiceGroups.1.key', 'pressure')
-                ->has('engineAreaChoiceGroups.1.options', 6)
+                ->has('engineAreaChoiceGroups.1.options', 5)
                 ->where('engineAreaChoiceGroups.1.options.0.key', 'press_oil')
-                ->where('engineAreaChoiceGroups.1.options.5.key', 'press_air_inlet_restriction')
-                ->where('engineAreaChoiceGroups.1.options.5.label', 'Air Inlet Restriction RH (IN H2O)'));
+                ->where('engineAreaChoiceGroups.1.options.4.key', 'press_air_inlet_manifold')
+                ->where('engineAreaChoiceGroups.2.key', 'cylinder_head')
+                ->has('engineAreaChoiceGroups.2.options', 16)
+                ->where('engineAreaChoiceGroups.2.options.15.key', 'cyl_head_no16')
+                ->where('engineAreaChoiceGroups.2.options.15.label', 'No 16'));
     }
 
     public function test_speed_engine_is_saved(): void
@@ -48,12 +51,16 @@ class EngineAreaRevisionTest extends TestCase
             'engine' => 'CAT_4',
             'speed_engine' => 1500,
             'press_oil' => 45.5,
-            'press_air_inlet_restriction' => 12,
+            'air_inlet_restriction' => 391,
+            'cyl_head_no13' => 401,
+            'cyl_head_no16' => 410,
         ])->assertSessionHasNoErrors();
 
         $log = EngineAreaLog::sole();
         $this->assertEquals(1500, $log->speed_engine);
         $this->assertEquals(45.5, $log->press_oil);
-        $this->assertEquals(12, $log->press_air_inlet_restriction);
+        $this->assertEquals(391, $log->air_inlet_restriction);
+        $this->assertEquals(401, $log->cyl_head_no13);
+        $this->assertEquals(410, $log->cyl_head_no16);
     }
 }

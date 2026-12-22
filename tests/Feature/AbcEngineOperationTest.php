@@ -65,9 +65,9 @@ class AbcEngineOperationTest extends TestCase
 
     public function test_abc_column_counts_match_the_document(): void
     {
-        $this->assertCount(17, AbcControlPanelLog::fieldKeys());
-        $this->assertCount(59, AbcEngineAreaLog::fieldKeys());
-        $this->assertSame(59, count(array_unique(AbcEngineAreaLog::fieldKeys())));
+        $this->assertCount(18, AbcControlPanelLog::fieldKeys());
+        $this->assertCount(63, AbcEngineAreaLog::fieldKeys());
+        $this->assertSame(63, count(array_unique(AbcEngineAreaLog::fieldKeys())));
     }
 
     public function test_abc_control_panel_is_saved_and_updated_per_date_and_time(): void
@@ -75,7 +75,7 @@ class AbcEngineOperationTest extends TestCase
         $payload = [
             'recorded_date' => $this->date,
             'recorded_time' => '08:30',
-            'stator_r' => 80, 'cd_bearing' => 55, 'amp_r' => 120, 'volt_r' => 400,
+            'stator_r' => 80, 'cd_bearing_1' => 55, 'cd_bearing_2' => 57, 'amp_r' => 120, 'volt_r' => 400,
             'kw' => 900, 'cos_q' => 0.85, 'freq_hz' => 50, 'kva' => 1000, 'kvar' => 400,
             'kwh_produksi_utama' => 1000.5, 'kwh_produksi_pembanding' => 998.25,
         ];
@@ -87,6 +87,8 @@ class AbcEngineOperationTest extends TestCase
         $this->assertEquals(950, $log->kw);
         $this->assertEquals(1000, $log->kva);
         $this->assertEquals(998.25, $log->kwh_produksi_pembanding);
+        $this->assertEquals(55, $log->cd_bearing_1);
+        $this->assertEquals(57, $log->cd_bearing_2);
         $this->assertSame($this->admin->name, $log->operator_name);
     }
 
@@ -95,7 +97,14 @@ class AbcEngineOperationTest extends TestCase
         $this->actingAs($this->admin)->post('/monitoring-operasi-engine/abc/engine-area', [
             'recorded_date' => $this->date,
             'recorded_time' => '09:00',
-            'oil_cooler_oil_temp_in' => 70,
+            'oil_cooler_oil_temp_in' => 62,
+            'oil_cooler_oil_temp_out' => 58,
+            'oil_cooler_oil_tekanan_in' => 75,
+            'oil_cooler_oil_tekanan_out' => 72,
+            'oil_cooler_water_temp_in' => 50,
+            'oil_cooler_water_temp_out' => 55,
+            'oil_cooler_water_tekanan_in' => 61,
+            'oil_cooler_water_tekanan_out' => 59,
             'fuel_rack_3_b' => 12.5,
             'rpm' => 1500,
             'water_temp_radiator_cw_outlet' => 65,
@@ -105,6 +114,10 @@ class AbcEngineOperationTest extends TestCase
         ])->assertSessionHasNoErrors();
 
         $log = AbcEngineAreaLog::sole();
+        $this->assertEquals(58, $log->oil_cooler_oil_temp_out);
+        $this->assertEquals(75, $log->oil_cooler_oil_tekanan_in);
+        $this->assertEquals(55, $log->oil_cooler_water_temp_out);
+        $this->assertEquals(61, $log->oil_cooler_water_tekanan_in);
         $this->assertEquals(12.5, $log->fuel_rack_3_b);
         $this->assertEquals(1500, $log->rpm);
         $this->assertEquals(380, $log->exhaust_gas_after_tc_b);

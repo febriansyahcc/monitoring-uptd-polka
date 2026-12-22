@@ -19,10 +19,14 @@ class AbcEngineAreaLog extends AbcLogRecord
         return [
             ['section' => 'Oil Cooler', 'label' => 'Oil', 'unit' => '', 'fields' => [
                 'oil_cooler_oil_temp_in' => 'Temp (°C) IN',
+                'oil_cooler_oil_temp_out' => 'Temp (°C) OUT',
+                'oil_cooler_oil_tekanan_in' => 'Tekanan (Kg/Cm²) IN',
                 'oil_cooler_oil_tekanan_out' => 'Tekanan (Kg/Cm²) OUT',
             ]],
             ['section' => 'Oil Cooler', 'label' => 'Water', 'unit' => '', 'fields' => [
                 'oil_cooler_water_temp_in' => 'Temp (°C) IN',
+                'oil_cooler_water_temp_out' => 'Temp (°C) OUT',
+                'oil_cooler_water_tekanan_in' => 'Tekanan (Kg/Cm²) IN',
                 'oil_cooler_water_tekanan_out' => 'Tekanan (Kg/Cm²) OUT',
             ]],
             ...$numbered('Fuel Rack', 'fuel_rack'),

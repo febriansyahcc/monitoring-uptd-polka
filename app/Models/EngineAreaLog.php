@@ -36,7 +36,8 @@ class EngineAreaLog extends Model
         'pressure' => [
             'label' => 'Pressure',
             'unit' => 'PSI',
-            // Kolom lama press_exhaust_stack_l, press_turbo_exhaust_r dan press_exhaust_stack_r
+            // Kolom lama press_exhaust_stack_l, press_turbo_exhaust_r, press_exhaust_stack_r dan
+            // press_air_inlet_restriction (dobel dengan Air Inlet Restriction di atas, REVISI 3)
             // tidak lagi jadi pilihan (datanya tetap ada di database)
             'options' => [
                 'press_oil' => 'Oil',
@@ -44,7 +45,6 @@ class EngineAreaLog extends Model
                 'press_oil_filter' => 'Oil Filter',
                 'press_fuel_filter' => 'Fuel Filter',
                 'press_air_inlet_manifold' => 'Air Inlet Manifold',
-                'press_air_inlet_restriction' => 'Air Inlet Restriction RH (IN H2O)',
             ],
         ],
         'cylinder_head' => [
@@ -63,6 +63,10 @@ class EngineAreaLog extends Model
                 'cyl_head_no10' => 'No 10',
                 'cyl_head_no11' => 'No 11',
                 'cyl_head_no12' => 'No 12',
+                'cyl_head_no13' => 'No 13',
+                'cyl_head_no14' => 'No 14',
+                'cyl_head_no15' => 'No 15',
+                'cyl_head_no16' => 'No 16',
             ],
         ],
         'jacket_water' => [
